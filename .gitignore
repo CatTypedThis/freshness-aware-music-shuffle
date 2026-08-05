@@ -1,0 +1,18 @@
+# Runtime state contains local library metadata and listening history.
+prototype/data/
+
+# Python caches and local environments.
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Private, machine-specific audit exports. The aggregate report and scanner are
+# publishable, but the raw JSON records local library details.
+.scratch/freshness-aware-shuffle/audits/*-data.json
+
+# Editor and operating-system files.
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

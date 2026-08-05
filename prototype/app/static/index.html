@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Freshness-Aware Shuffle — Prototype</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-bar">
+    <h1>Music Shuffle <span class="tag">validation prototype</span></h1>
+    <nav id="nav">
+      <button data-view="now-playing" class="active">Now Playing</button>
+      <button data-view="queue">Queue</button>
+      <button data-view="history">History</button>
+      <button data-view="pools">Pools</button>
+      <button data-view="library">Library</button>
+    </nav>
+    <div class="status" id="status">Idle</div>
+  </header>
+
+  <main>
+    <!-- NOW PLAYING: primary workspace -->
+    <section id="view-now-playing" class="view active">
+      <div class="now-playing">
+        <div class="artwork" id="np-artwork">
+          <span class="artwork-placeholder">♪</span>
+        </div>
+        <div class="np-info">
+          <div class="np-title" id="np-title">Nothing playing</div>
+          <div class="np-artist" id="np-artist"></div>
+          <div class="np-album" id="np-album"></div>
+          <div class="np-modes">
+            <span class="mode-pill" id="np-active-mode">—</span>
+            <span class="mode-pill subtle" id="np-armed-mode">Next: —</span>
+          </div>
+          <div class="player-controls">
+            <button id="btn-prev" title="Previous">⏮</button>
+            <button id="btn-play" title="Play/Pause">▶</button>
+            <button id="btn-skip" title="Skip">⏭</button>
+          </div>
+          <audio id="audio" controls></audio>
+          <div class="np-time"><span id="np-current">0:00</span> / <span id="np-duration">0:00</span></div>
+          <div class="np-pref">
+            <span class="pref-label">This track:</span>
+            <div class="pref-buttons" id="pref-buttons">
+              <button data-pref="less">Less Often</button>
+              <button data-pref="neutral" class="active">Neutral</button>
+              <button data-pref="liked">Liked</button>
+              <button data-pref="favorite">Favorite</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact inspector: testing controls (kept off the playback surface) -->
+      <details class="inspector">
+        <summary>Testing controls</summary>
+        <div class="inspector-body">
+          <div class="ctrl-row">
+            <label>Algorithm for next Shuffle</label>
+            <select id="armed-algorithm"></select>
+            <label class="blind">
+              <input type="checkbox" id="blinded" /> Blinded labels
+            </label>
+          </div>
+          <div class="ctrl-row">
+            <button id="btn-shuffle">▶ Shuffle</button>
+            <span class="hint">Arms apply on the next Shuffle; the active queue keeps its own mode.</span>
+          </div>
+          <div class="ctrl-row">
+            <label>Shuffle pool</label>
+            <select id="pool-select"></select>
+            <button id="btn-pool-from-library">Pool from current library</button>
+          </div>
+          <div class="ctrl-row">
+            <span class="hint">Events recorded: <strong id="event-count">0</strong></span>
+            <button id="btn-journal">View journal (last 200)</button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- QUEUE: the stable Up Next -->
+    <section id="view-queue" class="view">
+      <div class="view-head">
+        <h2>Up Next</h2>
+        <span class="hint" id="queue-meta">No active queue</span>
+      </div>
+      <ol id="queue-list" class="track-list"></ol>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="view-history" class="view">
+      <div class="view-head"><h2>Listening History</h2></div>
+      <ul id="history-list" class="track-list"></ul>
+    </section>
+
+    <!-- POOLS -->
+    <section id="view-pools" class="view">
+      <div class="view-head"><h2>Shuffle Pools</h2></div>
+      <ul id="pool-list" class="pool-list"></ul>
+    </section>
+
+    <!-- LIBRARY -->
+    <section id="view-library" class="view">
+      <div class="view-head">
+        <h2>Library</h2>
+        <input type="search" id="library-search" placeholder="Search title, artist, album…" />
+      </div>
+      <div class="scan-row">
+        <button id="btn-scan">Scan library</button>
+        <span class="hint" id="library-meta"></span>
+      </div>
+      <ul id="library-list" class="track-list"></ul>
+    </section>
+  </main>
+
+  <dialog id="journal-dialog">
+    <h3>Recent journal events</h3>
+    <pre id="journal-pre"></pre>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
