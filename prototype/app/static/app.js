@@ -6,6 +6,12 @@ let encounterActive = false;
 let lastCheckpointAt = 0;
 let blindedMode = false;
 let knownAlgorithms = [];
+// Local mirror of the server's countable-time accumulator for the current
+// encounter, so the listening-progress meter can render live without a
+// round-trip. It only advances on continuous forward playback (not on
+// seeks/pauses), matching the server's countable-playback semantics.
+let localCountableSeconds = 0;
+let lastTickPosition = 0;
 
 // --- Helpers ---
 const fmt = (s) => {
@@ -14,6 +20,38 @@ const fmt = (s) => {
   const sec = Math.floor(s % 60);
   return `${m}:${sec.toString().padStart(2, "0")}`;
 };
+
+// Listened threshold matches the listening contract: half the track duration,
+// clamped to a 30s minimum and 4-minute maximum. exposure >= threshold flips
+// the track from 'exposed' to 'listened'.
+const LISTEN_MIN = 30;
+const LISTEN_MAX = 240;
+const listenedThreshold = (duration) => Math.max(LISTEN_MIN, Math.min(LISTEN_MAX, (duration || 0) / 2));
+
+// Update the listening-progress meter: fill = countable time so far (relative
+// to the threshold), tick = where the threshold sits on the track's timeline.
+function updateExposureBar(duration, countableSeconds) {
+  const meter = document.getElementById("exposure-meter");
+  const fill = document.getElementById("exposure-fill");
+  const tick = document.getElementById("exposure-threshold");
+  const statusEl = document.getElementById("exposure-status");
+  const countEl = document.getElementById("exposure-count");
+  const goalEl = document.getElementById("exposure-goal");
+  if (!meter || !duration || duration <= 0) return;
+  const threshold = listenedThreshold(duration);
+  const fillPct = Math.min(100, (countableSeconds / threshold) * 100);
+  const tickPct = Math.min(100, (threshold / duration) * 100);
+  fill.style.width = fillPct + "%";
+  tick.style.left = tickPct + "%";
+  const reached = countableSeconds >= threshold;
+  fill.classList.toggle("listened", reached);
+  statusEl.classList.toggle("listened", reached);
+  statusEl.textContent = reached ? "listened ✓" : "exposed";
+  countEl.textContent = `${Math.round(countableSeconds)}s countable`;
+  goalEl.textContent = reached
+    ? `threshold was ${Math.round(threshold)}s`
+    : `listened at ${Math.round(threshold)}s`;
+}
 
 async function api(path, method = "GET", body = null) {
   const opts = { method, headers: {} };
@@ -96,6 +134,7 @@ document.querySelectorAll("#nav button").forEach((btn) => {
     if (btn.dataset.view === "pools") loadPools();
     if (btn.dataset.view === "library") loadLibrary();
     if (btn.dataset.view === "queue") loadQueue();
+    if (btn.dataset.view === "study" && window.loadStudy) window.loadStudy();
   });
 });
 
@@ -112,12 +151,18 @@ async function refreshState() {
   } else {
     setStatus("Library not scanned");
   }
-  // Algorithm selector
+  // Algorithm selector. Preserve the user's selection across rebuilds —
+  // rewriting innerHTML resets the dropdown to the first option (Candidate B),
+  // which made it look as if the chosen algorithm had reverted.
   const sel = document.getElementById("armed-algorithm");
   knownAlgorithms = state.algorithms;
+  const prev = sel.value;  // remember before rebuild
   sel.innerHTML = state.algorithms
     .map((a) => `<option value="${a.id}">${a.label}</option>`)
     .join("");
+  sel.value = knownAlgorithms.some((a) => a.id === prev) ? prev : state.armed_algorithm_id || "candidate_b";
+  // The Study view locks the selector and the pool while a scored session runs.
+  if (window.studyHooks) window.studyHooks.onPlayerStateChanged();
 }
 
 // --- Now Playing ---
@@ -159,6 +204,11 @@ async function loadNowPlaying() {
     audio.src = expected;
     audio.load();
   }
+
+  // Reset the listening-progress meter for this track.
+  localCountableSeconds = 0;
+  lastTickPosition = 0;
+  updateExposureBar(np.duration, 0);
 }
 
 // --- Playback encounter journaling ---
@@ -172,6 +222,8 @@ audio.addEventListener("play", async () => {
   await api("/api/encounter/start", "POST", { source: "queue" });
   encounterActive = true;
   lastCheckpointAt = audio.currentTime;
+  lastTickPosition = audio.currentTime;
+  localCountableSeconds = 0;
   setStatus("Playing");
 });
 
@@ -202,10 +254,23 @@ audio.addEventListener("seeked", async () => {
     });
   }
   lastCheckpointAt = audio.currentTime;
+  // Seeks bank zero countable time; re-anchor the local accumulator here.
+  lastTickPosition = audio.currentTime;
 });
 
 audio.addEventListener("timeupdate", async () => {
   document.getElementById("np-current").textContent = fmt(audio.currentTime);
+  // Advance the local countable accumulator by real forward playback only.
+  // timeupdate fires ~4x/sec during continuous play; a jump >2s between
+  // ticks indicates a seek (handled above) and is not counted.
+  if (encounterActive && !audio.paused) {
+    const delta = audio.currentTime - lastTickPosition;
+    if (delta > 0 && delta < 2) {
+      localCountableSeconds += delta;
+    }
+    lastTickPosition = audio.currentTime;
+    updateExposureBar(audio.duration || 0, localCountableSeconds);
+  }
   // Checkpoint roughly every 15 seconds of playback (contract 13).
   if (encounterActive && Math.abs(audio.currentTime - lastCheckpointAt) >= 15) {
     await api("/api/encounter/checkpoint", "POST", {
@@ -232,15 +297,20 @@ audio.addEventListener("ended", async () => {
 });
 
 // --- Transport controls (skip / previous / play-pause) ---
+// End the current encounter with the real stop position so the final partial
+// interval (since the last ~15s checkpoint) is banked, not lost. Every path
+// that leaves a track or a queue goes through here, so no playback attempt is
+// left without an end event (ticket 16).
+async function endActiveEncounter(reason) {
+  if (!encounterActive) return;
+  await api("/api/encounter/end", "POST", {
+    reason: reason || "manual_change", natural_end: false, position: audio.currentTime,
+  });
+  encounterActive = false;
+}
+
 async function changeTrack(endpoint, reason) {
-  // End the current encounter with the real stop position so the final
-  // partial interval (since the last ~15s checkpoint) is banked, not lost.
-  if (encounterActive) {
-    await api("/api/encounter/end", "POST", {
-      reason: reason || "manual_change", natural_end: false, position: audio.currentTime,
-    });
-    encounterActive = false;
-  }
+  await endActiveEncounter(reason);
   await api(endpoint, "POST", {});
   await loadNowPlaying();
   if (audio.src) {
@@ -294,16 +364,24 @@ document.getElementById("blinded").addEventListener("change", async (e) => {
 });
 
 document.getElementById("btn-shuffle").addEventListener("click", async () => {
+  // Playback open on the outgoing queue ends first with its real position.
+  await endActiveEncounter("queue_replacement");
   const poolSel = document.getElementById("pool-select");
-  if (!poolSel.value) {
-    // No pool yet: create one from the full library.
-    const { pool_id } = await api("/api/pool", "POST", { name: "Full Library" });
-    await loadPools();
-    poolSel.value = pool_id;
+  if (window.studyHooks && window.studyHooks.isActive()) {
+    // Inside a scored session the study owns the queue behavior and the pool,
+    // so this is an early reshuffle that the study logs as part of the session.
+    await api("/api/shuffle", "POST", {});
+    setStatus("Queue reshuffled (logged by the study)");
+  } else {
+    if (!poolSel.value) {
+      // No pool yet: create one from the full library.
+      const { pool_id } = await api("/api/pool", "POST", { name: "Full Library" });
+      await loadPools();
+      poolSel.value = pool_id;
+    }
+    await api("/api/shuffle", "POST", { pool_id: poolSel.value });
+    setStatus("New queue generated");
   }
-  await api("/api/shuffle", "POST", { pool_id: poolSel.value });
-  encounterActive = false;
-  setStatus("New queue generated");
   await loadQueue();
   await loadNowPlaying();
   await refreshState();
@@ -346,8 +424,9 @@ async function loadQueue() {
   list.querySelectorAll("li").forEach((li) => {
     li.addEventListener("click", async (e) => {
       if (e.target.tagName === "BUTTON") return;
+      // Jumping within the queue ends the open playback attempt with its real position.
+      await endActiveEncounter("manual_change");
       await api("/api/queue/goto", "POST", { index: parseInt(li.dataset.index) });
-      encounterActive = false;
       await loadNowPlaying();
       audio.play().catch(() => {});
     });
@@ -401,9 +480,13 @@ async function loadPools() {
     .join("");
   list.querySelectorAll("button").forEach((btn) => {
     btn.addEventListener("click", async () => {
+      if (window.studyHooks && window.studyHooks.isActive()) {
+        setStatus("Pool shuffles are paused during a scored session");
+        return;
+      }
+      await endActiveEncounter("queue_replacement");
       await api("/api/arm", "POST", { algorithm: document.getElementById("armed-algorithm").value });
       await api("/api/shuffle", "POST", { pool_id: btn.dataset.pool });
-      encounterActive = false;
       await loadQueue();
       await loadNowPlaying();
     });

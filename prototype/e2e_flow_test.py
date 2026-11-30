@@ -183,33 +183,20 @@ def main() -> None:
 
 if __name__ == "__main__":
     import urllib.parse  # noqa: E402 — needed for search quoting above
+    import test_harness  # noqa: E402
+
     parser = argparse.ArgumentParser()
-    parser.add_argument("--start", action="store_true",
-                        help="boot a dedicated server for the test")
-    parser.add_argument("--port", type=int, default=8766)
+    parser.add_argument("--port", type=int, default=8766,
+                        help="port for the isolated TEST server (must not be 8765)")
     args = parser.parse_args()
 
-    if args.start:
-        # Boot a clean instance on a separate port + temp data dir.
-        import tempfile
-        import threading
-        sys.path.insert(0, os.path.join(os.path.dirname(__file__), "app"))
-        from server import Handler, ThreadingHTTPServer  # noqa: E402
-        from state import AppState, DEFAULT_ROOT  # noqa: E402
+    if args.port == test_harness.LIVE_PORT:
+        print(f"REFUSING to run: --port {test_harness.LIVE_PORT} is the live "
+              f"server. This test must use an isolated instance.")
+        sys.exit(2)
 
-        tmp = tempfile.mkdtemp()
-        st = AppState(data_dir=tmp, library_root=DEFAULT_ROOT)
-        st.start()
-        st.scan()
-        handler = type("H", (Handler,), {"state": st})
-        srv = ThreadingHTTPServer(("127.0.0.1", args.port), handler)
-        threading.Thread(target=srv.serve_forever, daemon=True).start()
-        BASE = f"http://127.0.0.1:{args.port}"
-        time.sleep(0.5)
-        try:
-            main()
-        finally:
-            srv.shutdown()
-            st.close()
-    else:
+    BASE, srv, st, tmp = test_harness.boot_isolated_server(args.port)
+    try:
         main()
+    finally:
+        test_harness.shutdown_isolated_server(srv, st, tmp)

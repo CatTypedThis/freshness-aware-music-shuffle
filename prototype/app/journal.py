@@ -13,19 +13,26 @@ Design:
   - raw evidence is never rewritten on upgrade; compatibility readers represent
     absent facts as unknown
   - the journal records information only; it never captures audio, credentials,
-    memory dumps, or ordinary full file paths
+  memory dumps, or ordinary full file paths
+
+Scored-study linkage (ticket 16): every event written while a scored session is
+active carries that session's id in ``scored_session_id``, and playback events
+also carry the shuffle session and queue revision they belong to. Adding the
+column to an existing journal is a purely additive migration; no stored event
+is ever rewritten.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sqlite3
 import threading
-import time
 import uuid
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+
+from clock import SystemClock
 
 JOURNAL_FORMAT_VERSION = 1
 
@@ -46,32 +53,90 @@ CREATE TABLE IF NOT EXISTS events (
     track_id TEXT,
     queue_entry_id TEXT,
     cause_event_id TEXT,
-    payload TEXT NOT NULL
+    payload TEXT NOT NULL,
+    scored_session_id TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_events_type ON events(event_type);
 CREATE INDEX IF NOT EXISTS idx_events_track ON events(track_id);
 CREATE INDEX IF NOT EXISTS idx_events_sequence ON events(sequence_number);
 """
 
+_COLUMNS = (
+    "event_id", "sequence_number", "event_type", "event_version",
+    "occurred_at_utc", "monotonic_time_ms", "app_version", "app_run_id",
+    "testing_epoch_id", "shuffle_session_id", "queue_revision",
+    "playback_encounter_id", "track_id", "queue_entry_id", "cause_event_id",
+    "payload", "scored_session_id",
+)
+
+_INSERT = (
+    "INSERT INTO events (" + ", ".join(_COLUMNS) + ") VALUES ("
+    + ", ".join("?" for _ in _COLUMNS) + ")"
+)
+# Public alias for readers (export, verifier) that need the full column set.
+COLUMNS = _COLUMNS
+
+
+def row_hash(row: dict[str, Any]) -> str:
+    """Content hash of one stored event, used to anchor journal evidence in the
+    study's hash chain and to detect later edits at verification time.
+
+    The payload is hashed as the exact stored text. Rows read back from the
+    journal carry it as ``payload_text``; freshly written rows as ``payload``.
+    """
+    payload_text = row["payload_text"] if "payload_text" in row else row.get("payload")
+    material = "\x1f".join(
+        "" if row.get(column) is None else str(row.get(column))
+        for column in _COLUMNS if column != "payload"
+    )
+    material += "\x1f" + ("" if payload_text is None else str(payload_text))
+    return hashlib.sha256(material.encode("utf-8")).hexdigest()
+
 
 class Journal:
     """Append-only event store. Reads reconstruct state; writes never edit."""
 
-    def __init__(self, db_path: str | Path, app_version: str = "prototype-1") -> None:
+    def __init__(self, db_path: str | Path, app_version: str = "prototype-1",
+                 clock: Any = None) -> None:
         self.db_path = str(db_path)
         self.app_version = app_version
+        self.clock = clock or SystemClock()
         self.app_run_id = str(uuid.uuid4())
         # A testing epoch begins fresh on first creation or explicit reset.
         self.testing_epoch_id = str(uuid.uuid4())
+        # Linkage context: when a scored session is active, every event written
+        # is tagged with it so no playback evidence can float free of its session.
+        self.scored_session_id: str | None = None
+        # Hooks used by the scored-study harness (set by AppState).
+        self.on_append: Any = None  # callable(row) after a successful commit
+        self.on_write_failure: Any = None  # callable(error_type_name)
+        self.failed_writes = 0
+        self.notify_failures = 0
         self._conn = sqlite3.connect(self.db_path, check_same_thread=False)
         self._conn.execute("PRAGMA journal_mode=WAL;")
         self._conn.executescript(SCHEMA)
+        self._add_scored_session_column()
         self._conn.commit()
-        self._lock = threading.Lock()
+        # Re-entrant: a caller may hold the lock across several appends (for
+        # example sealing a scored session) and each append re-acquires it.
+        self._lock = threading.RLock()
         if self._has_prior_epoch():
             self._resume_epoch()
         else:
             self.record_epoch_start()
+
+    def _add_scored_session_column(self) -> None:
+        """Additive migration for journals created before scored sessions existed.
+
+        ``ALTER TABLE ... ADD COLUMN`` only records a new nullable column; it
+        rewrites no stored event.
+        """
+        columns = {row[1] for row in self._conn.execute("PRAGMA table_info(events)")}
+        if "scored_session_id" not in columns:
+            self._conn.execute("ALTER TABLE events ADD COLUMN scored_session_id TEXT")
+        self._conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_events_scored ON events(scored_session_id)"
+        )
 
     def _has_prior_epoch(self) -> bool:
         with self._lock:
@@ -108,34 +173,77 @@ class Journal:
         track_id: str | None = None,
         queue_entry_id: str | None = None,
         cause_event_id: str | None = None,
+        scored_session_id: str | None = None,
     ) -> str:
-        """Write one event. Returns its event_id; never edits a prior row."""
+        """Write one event. Returns its event_id; never edits a prior row.
+
+        While a scored session is active the event is linked to it (an explicit
+        argument wins over the active-session context). A failed write is
+        reported through ``on_write_failure`` before the error is re-raised, so
+        the harness can mark the affected scored session unscorable while
+        playback carries on.
+        """
         event_id = str(uuid.uuid4())
-        now = datetime.now(timezone.utc).isoformat()
-        monotonic = int(time.monotonic() * 1000)
-        with self._lock:
-            cur = self._conn.execute(
-                "SELECT COALESCE(MAX(sequence_number), 0) + 1 FROM events"
-            )
-            sequence = cur.fetchone()[0]
-            self._conn.execute(
-                """INSERT INTO events (
-                    event_id, sequence_number, event_type, event_version,
-                    occurred_at_utc, monotonic_time_ms, app_version, app_run_id,
-                    testing_epoch_id, shuffle_session_id, queue_revision,
-                    playback_encounter_id, track_id, queue_entry_id, cause_event_id,
-                    payload
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                (
-                    event_id, sequence, event_type, event_version,
-                    now, monotonic, self.app_version, self.app_run_id,
-                    self.testing_epoch_id, shuffle_session_id, queue_revision,
-                    playback_encounter_id, track_id, queue_entry_id, cause_event_id,
-                    json.dumps(payload, ensure_ascii=False),
-                ),
-            )
-            self._conn.commit()
+        now = self.clock.utc_now().isoformat()
+        monotonic = int(self.clock.monotonic() * 1000)
+        row = {
+            "event_id": event_id,
+            "sequence_number": None,
+            "event_type": event_type,
+            "event_version": event_version,
+            "occurred_at_utc": now,
+            "monotonic_time_ms": monotonic,
+            "app_version": self.app_version,
+            "app_run_id": self.app_run_id,
+            "testing_epoch_id": self.testing_epoch_id,
+            "shuffle_session_id": shuffle_session_id,
+            "queue_revision": queue_revision,
+            "playback_encounter_id": playback_encounter_id,
+            "track_id": track_id,
+            "queue_entry_id": queue_entry_id,
+            "cause_event_id": cause_event_id,
+            "payload": json.dumps(payload, ensure_ascii=False),
+            "scored_session_id": scored_session_id or self.scored_session_id,
+        }
+        try:
+            with self._lock:
+                cur = self._conn.execute(
+                    "SELECT COALESCE(MAX(sequence_number), 0) + 1 FROM events"
+                )
+                sequence = cur.fetchone()[0]
+                row["sequence_number"] = sequence
+                self._conn.execute(_INSERT, tuple(row[c] for c in _COLUMNS))
+                self._conn.commit()
+                self._notify(row)
+        except Exception as err:  # noqa: BLE001 - every lost write must be counted
+            self.failed_writes += 1
+            if self.on_write_failure is not None:
+                try:
+                    self.on_write_failure(type(err).__name__, row)
+                except Exception:  # noqa: BLE001
+                    pass
+            raise
         return event_id
+
+    def _notify(self, row: dict[str, Any]) -> None:
+        """Hand the committed row to the harness inside the journal lock, so
+        anchored copies keep the journal's own order."""
+        if self.on_append is None:
+            return
+        try:
+            self.on_append(row)
+        except Exception:  # noqa: BLE001 - anchoring must never break playback
+            self.notify_failures += 1
+
+    def last_sequence(self) -> int:
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT COALESCE(MAX(sequence_number), 0) FROM events"
+            ).fetchone()
+        return int(row[0])
+
+    def epoch_id(self) -> str:
+        return self.testing_epoch_id
 
     # --- Typed event families (ticket 13) ---------------------------------
 
@@ -182,11 +290,14 @@ class Journal:
 
     def record_shuffle_requested(
         self, pool_id: str, algorithm: str, seed: int,
+        pool_track_count: int | None = None, pool_snapshot_sha256: str | None = None,
     ) -> str:
-        return self.append(
-            "shuffle_requested", 1,
-            {"pool_id": pool_id, "algorithm": algorithm, "seed": seed},
-        )
+        payload: dict[str, Any] = {"pool_id": pool_id, "algorithm": algorithm, "seed": seed}
+        if pool_track_count is not None:
+            payload["pool_track_count"] = pool_track_count
+        if pool_snapshot_sha256 is not None:
+            payload["pool_snapshot_sha256"] = pool_snapshot_sha256
+        return self.append("shuffle_requested", 1, payload)
 
     def record_queue_generated(
         self, shuffle_session_id: str, queue_revision: int,
@@ -245,7 +356,7 @@ class Journal:
     def record_encounter_start(
         self, encounter_id: str, track_id: str, queue_entry_id: str,
         starting_position: float, source: str,
-        shuffle_session_id: str | None = None,
+        shuffle_session_id: str | None = None, queue_revision: int | None = None,
     ) -> None:
         self.append(
             "playback_started", 1,
@@ -254,21 +365,26 @@ class Journal:
             track_id=track_id,
             queue_entry_id=queue_entry_id,
             shuffle_session_id=shuffle_session_id,
+            queue_revision=queue_revision,
         )
 
     def record_playback_checkpoint(
         self, encounter_id: str, track_id: str, position: float,
-        countable_seconds: float,
+        countable_seconds: float, shuffle_session_id: str | None = None,
+        queue_revision: int | None = None,
     ) -> None:
         self.append(
             "playback_checkpoint", 1,
             {"position": position, "countable_seconds": countable_seconds},
             playback_encounter_id=encounter_id,
             track_id=track_id,
+            shuffle_session_id=shuffle_session_id,
+            queue_revision=queue_revision,
         )
 
     def record_playback_state(
         self, encounter_id: str, track_id: str, kind: str, detail: dict | None = None,
+        shuffle_session_id: str | None = None, queue_revision: int | None = None,
     ) -> None:
         payload = {"kind": kind}
         if detail:
@@ -277,20 +393,26 @@ class Journal:
             "playback_state", 1, payload,
             playback_encounter_id=encounter_id,
             track_id=track_id,
+            shuffle_session_id=shuffle_session_id,
+            queue_revision=queue_revision,
         )
 
     def record_playback_transition(
         self, encounter_id: str, track_id: str, transition: str,
+        shuffle_session_id: str | None = None, queue_revision: int | None = None,
     ) -> None:
         self.append(
             "playback_transition", 1, {"transition": transition},
             playback_encounter_id=encounter_id,
             track_id=track_id,
+            shuffle_session_id=shuffle_session_id,
+            queue_revision=queue_revision,
         )
 
     def record_encounter_end(
         self, encounter_id: str, track_id: str, reason: str,
         countable_seconds: float, natural_end: bool,
+        shuffle_session_id: str | None = None, queue_revision: int | None = None,
     ) -> None:
         self.append(
             "playback_ended", 1,
@@ -298,6 +420,8 @@ class Journal:
              "natural_end": natural_end},
             playback_encounter_id=encounter_id,
             track_id=track_id,
+            shuffle_session_id=shuffle_session_id,
+            queue_revision=queue_revision,
         )
 
     def record_failure(
@@ -323,25 +447,46 @@ class Journal:
 
     # --- Query helpers for replay / UI ------------------------------------
 
+    _SELECT_ALL = (
+        "SELECT " + ", ".join(_COLUMNS) + " FROM events ORDER BY sequence_number"
+    )
+
+    @staticmethod
+    def _to_event(row: tuple, *, parsed_payload: bool = True) -> dict[str, Any]:
+        event = dict(zip(_COLUMNS, row))
+        if parsed_payload:
+            event["payload_text"] = event["payload"]
+            event["payload"] = json.loads(event["payload"])
+        return event
+
+    def exclusive(self):
+        """Re-entrant journal lock, so a caller can make several writes and the
+        scored-session linkage change around them one uninterrupted step."""
+        return self._lock
+
     def all_events(self) -> list[dict[str, Any]]:
         with self._lock:
+            rows = self._conn.execute(self._SELECT_ALL).fetchall()
+        return [self._to_event(row) for row in rows]
+
+    def events_for_scored_session(self, session_id: str) -> list[dict[str, Any]]:
+        """Full rows linked to one scored session, in journal order."""
+        with self._lock:
             rows = self._conn.execute(
-                "SELECT event_id, sequence_number, event_type, event_version, "
-                "occurred_at_utc, monotonic_time_ms, shuffle_session_id, "
-                "queue_revision, playback_encounter_id, track_id, queue_entry_id, "
-                "payload FROM events ORDER BY sequence_number"
+                "SELECT " + ", ".join(_COLUMNS) + " FROM events "
+                "WHERE scored_session_id = ? ORDER BY sequence_number",
+                (session_id,),
             ).fetchall()
-        events = []
-        for row in rows:
-            events.append({
-                "event_id": row[0], "sequence_number": row[1],
-                "event_type": row[2], "event_version": row[3],
-                "occurred_at_utc": row[4], "monotonic_time_ms": row[5],
-                "shuffle_session_id": row[6], "queue_revision": row[7],
-                "playback_encounter_id": row[8], "track_id": row[9],
-                "queue_entry_id": row[10], "payload": json.loads(row[11]),
-            })
-        return events
+        return [self._to_event(row) for row in rows]
+
+    def events_between(self, first_sequence: int, last_sequence: int) -> list[dict[str, Any]]:
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT " + ", ".join(_COLUMNS) + " FROM events "
+                "WHERE sequence_number BETWEEN ? AND ? ORDER BY sequence_number",
+                (first_sequence, last_sequence),
+            ).fetchall()
+        return [self._to_event(row) for row in rows]
 
     def event_count(self) -> int:
         with self._lock:

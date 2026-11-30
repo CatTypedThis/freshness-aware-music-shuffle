@@ -124,4 +124,21 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    import argparse  # noqa: E402
+    import test_harness  # noqa: E402
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--port", type=int, default=8770,
+                        help="port for the isolated TEST server (must not be 8765)")
+    args = parser.parse_args()
+
+    if args.port == test_harness.LIVE_PORT:
+        print(f"REFUSING to run: --port {test_harness.LIVE_PORT} is the live "
+              f"server. This test must use an isolated instance.")
+        sys.exit(2)
+
+    BASE, srv, st, tmp = test_harness.boot_isolated_server(args.port)
+    try:
+        main()
+    finally:
+        test_harness.shutdown_isolated_server(srv, st, tmp)

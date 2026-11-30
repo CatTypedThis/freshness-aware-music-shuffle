@@ -5,40 +5,34 @@ serves audio with HTTP Range support (so the browser audio element can seek)
 and serves artwork and the JSON API.
 """
 
+import json
 import os
 import sys
-import threading
-import time
 import urllib.error
 import urllib.request
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "app"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from library import scan_library  # noqa: E402
-from server import Handler, ThreadingHTTPServer  # noqa: E402
-from state import DEFAULT_ROOT, AppState  # noqa: E402
+import test_harness  # noqa: E402
 
 PORT = 8767
 
 
 def main() -> None:
-    data_dir = os.path.join(os.path.dirname(__file__), "data")
-    state = AppState(data_dir=data_dir, library_root=DEFAULT_ROOT)
-    state.start()
-    if not state.tracks:
-        print("scanning library (one-off)...", flush=True)
-        state.scan()
+    # An isolated server on a temp data dir. The live data dir and the live
+    # port are never touched; the real library is scanned read-only.
+    base, srv, state, tmp = test_harness.boot_isolated_server(PORT)
     print(f"library has {len(state.tracks)} tracks", flush=True)
+    try:
+        failures = run(base, state)
+    finally:
+        test_harness.shutdown_isolated_server(srv, state, tmp)
+    print(f"\n{'All server checks passed.' if failures == 0 else f'{failures} server check(s) FAILED.'}")
+    sys.exit(1 if failures else 0)
 
+
+def run(base: str, state) -> int:
     pool = state.create_pool("Smoke", list(state.tracks.keys())[:200])
-
-    handler_class = type("BoundHandler", (Handler,), {"state": state})
-    srv = ThreadingHTTPServer(("127.0.0.1", PORT), handler_class)
-    thread = threading.Thread(target=srv.serve_forever, daemon=True)
-    thread.start()
-    time.sleep(0.5)
-    base = f"http://127.0.0.1:{PORT}"
-
     failures = 0
 
     def check(label, ok, detail=""):
@@ -58,7 +52,7 @@ def main() -> None:
     # 2. State API
     try:
         resp = urllib.request.urlopen(f"{base}/api/state")
-        data = __import__("json").loads(resp.read())
+        data = json.loads(resp.read())
         check("GET /api/state", data.get("track_count", 0) > 0, f"tracks={data.get('track_count')}")
     except Exception as e:  # noqa: BLE001
         check("GET /api/state", False, str(e))
@@ -69,9 +63,9 @@ def main() -> None:
             f"{base}/api/arm", data=b'{"algorithm":"candidate_b"}',
             headers={"Content-Type": "application/json"}))
         resp = urllib.request.urlopen(urllib.request.Request(
-            f"{base}/api/shuffle", data=__import__("json").dumps({"pool_id": pool.pool_id}).encode(),
+            f"{base}/api/shuffle", data=json.dumps({"pool_id": pool.pool_id}).encode(),
             headers={"Content-Type": "application/json"}))
-        qdata = __import__("json").loads(resp.read())
+        qdata = json.loads(resp.read())
         check("POST /api/shuffle", len(qdata.get("queue", [])) > 0, f"queue_len={len(qdata.get('queue', []))}")
     except Exception as e:  # noqa: BLE001
         check("POST /api/shuffle", False, str(e))
@@ -111,10 +105,7 @@ def main() -> None:
     except Exception as e:  # noqa: BLE001
         check("GET /api/artwork", False, str(e))
 
-    srv.shutdown()
-    state.close()
-    print(f"\n{'All server checks passed.' if failures == 0 else f'{failures} server check(s) FAILED.'}")
-    sys.exit(1 if failures else 0)
+    return failures
 
 
 if __name__ == "__main__":

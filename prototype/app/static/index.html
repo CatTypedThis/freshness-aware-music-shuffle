@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Freshness-Aware Shuffle — Prototype</title>
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="study.css" />
 </head>
 <body>
   <header class="app-bar">
@@ -15,6 +16,7 @@
       <button data-view="history">History</button>
       <button data-view="pools">Pools</button>
       <button data-view="library">Library</button>
+      <button data-view="study">Study</button>
     </nav>
     <div class="status" id="status">Idle</div>
   </header>
@@ -41,6 +43,20 @@
           </div>
           <audio id="audio" controls></audio>
           <div class="np-time"><span id="np-current">0:00</span> / <span id="np-duration">0:00</span></div>
+          <div class="exposure-meter" id="exposure-meter">
+            <div class="exposure-header">
+              <span class="exposure-title">Listening progress</span>
+              <span class="exposure-status" id="exposure-status">—</span>
+            </div>
+            <div class="exposure-track" title="How much countable playback has accrued toward the listened threshold (half the song, 30s min / 4min max). The tick marks the threshold.">
+              <div class="exposure-fill" id="exposure-fill"></div>
+              <div class="exposure-threshold" id="exposure-threshold"></div>
+            </div>
+            <div class="exposure-labels">
+              <span id="exposure-count">0s countable</span>
+              <span id="exposure-goal">listened at —</span>
+            </div>
+          </div>
           <div class="np-pref">
             <span class="pref-label">This track:</span>
             <div class="pref-buttons" id="pref-buttons">
@@ -67,6 +83,7 @@
           <div class="ctrl-row">
             <button id="btn-shuffle">▶ Shuffle</button>
             <span class="hint">Arms apply on the next Shuffle; the active queue keeps its own mode.</span>
+            <span class="hint" id="study-lock-hint" hidden></span>
           </div>
           <div class="ctrl-row">
             <label>Shuffle pool</label>
@@ -114,6 +131,11 @@
       </div>
       <ul id="library-list" class="track-list"></ul>
     </section>
+
+    <!-- STUDY: the scored-session harness (ticket 16); content comes from study.js -->
+    <section id="view-study" class="view">
+      <div id="study-root"></div>
+    </section>
   </main>
 
   <dialog id="journal-dialog">
@@ -123,5 +145,6 @@
   </dialog>
 
   <script src="app.js"></script>
+  <script src="study.js"></script>
 </body>
 </html>

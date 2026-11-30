@@ -3,6 +3,8 @@
 Serves:
   - the static player-first frontend
   - a JSON API over app state (scan, pools, shuffle, queue, preferences)
+  - the scored-study API (ticket 16): every study response is participant-safe
+    and carries no algorithm name until the protocol permits a reveal
   - lazy artwork
   - range-request audio so the browser audio element can seek
 
@@ -14,11 +16,15 @@ from __future__ import annotations
 import json
 import mimetypes
 import os
+import re
 import threading
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
+import study_export
 from state import AppState
+from study import WITHHELD_NOTE, WITHHELD_USAGE_TYPES, StudyError
 
 STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
 AUDIO_MIME = {
@@ -72,6 +78,42 @@ class Handler(BaseHTTPRequestHandler):
     # --- Routing -----------------------------------------------------------
 
     def do_GET(self):
+        self._guarded(self._route_get)
+
+    def do_POST(self):
+        self._guarded(self._route_post)
+
+    def send_response(self, *args, **kwargs):
+        # Lets the safety net below tell "nothing sent yet" from "mid-stream".
+        self._replied = True
+        super().send_response(*args, **kwargs)
+
+    def _guarded(self, route) -> None:
+        """Answer every request, even when its handler fails.
+
+        A failed journal write used to drop the connection with no response at
+        all. The client now gets a generic error and the failure is journaled
+        (the failure family of ticket 13), while playback carries on.
+        """
+        try:
+            route()
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            raise  # the client went away mid-response; there is nothing to answer
+        except Exception as err:  # noqa: BLE001 - the client must get an answer
+            if getattr(self, "_replied", False):
+                return
+            try:
+                self.state.journal.record_failure(
+                    "http", "request", "internal_error", "major",
+                    "The request did not complete.",
+                    {"exception_type": type(err).__name__, "method": self.command,
+                     "route": self.path.split("?")[0]})
+            except Exception:  # noqa: BLE001
+                pass
+            self._send_json({"error": "internal_error",
+                             "message": "The request did not complete."}, status=500)
+
+    def _route_get(self):
         parsed = urlparse(self.path)
         path = parsed.path
         if path == "/" or path == "/index.html":
@@ -80,6 +122,19 @@ class Handler(BaseHTTPRequestHandler):
             self._serve_static("styles.css", "text/css; charset=utf-8")
         elif path == "/app.js":
             self._serve_static("app.js", "application/javascript; charset=utf-8")
+        elif path == "/study.js":
+            self._serve_static("study.js", "application/javascript; charset=utf-8")
+        elif path == "/study.css":
+            self._serve_static("study.css", "text/css; charset=utf-8")
+        elif path == "/api/study":
+            self._study(lambda study: study.public_view())
+        elif path == "/api/study/scorecard":
+            self._study(self._scorecard_response)
+        elif path == "/api/study/export":
+            self._study_export()
+        elif re.fullmatch(r"/api/study/sessions/[A-Za-z0-9_]+/questionnaire", path):
+            session_id = path.split("/")[4]
+            self._study(lambda study: study.questionnaire(session_id))
         elif path == "/api/state":
             self._api_state()
         elif path == "/api/tracks":
@@ -96,11 +151,13 @@ class Handler(BaseHTTPRequestHandler):
         elif path.startswith("/api/audio/"):
             self._serve_audio(path[len("/api/audio/"):])
         elif path == "/api/journal/events":
-            self._send_json({"events": self.state.journal.all_events()[-200:]})
+            # Participant view: payloads that would name a blinded session's
+            # algorithm are withheld here, on the server, never in the client.
+            self._send_json({"events": self.state.public_journal_events(200)})
         else:
             self._send_error_json(404, "not_found")
 
-    def do_POST(self):
+    def _route_post(self):
         parsed = urlparse(self.path)
         path = parsed.path
         try:
@@ -117,13 +174,47 @@ class Handler(BaseHTTPRequestHandler):
             pool = self.state.create_pool(name, ids)
             self._send_json({"pool_id": pool.pool_id})
         elif path == "/api/shuffle":
-            pool_id = body["pool_id"]
-            session = self.state.shuffle(pool_id, seed=body.get("seed"))
-            self._send_json({"session_id": session.session_id,
-                             "queue": self.state.queue_view()})
+            self._study(lambda _study: self._shuffle_response(body))
         elif path == "/api/arm":
-            self.state.arm_algorithm(body["algorithm"])
-            self._send_json({"armed": self.state.armed_label()})
+            self._study(lambda _study: self._arm_response(body.get("algorithm")))
+        elif path == "/api/study/preregister":
+            self._study(lambda study: {"study": study.preregister(body.get("pool_id"))["study"]})
+        elif path == "/api/study/extend":
+            self._study(lambda study: {"study": study.extend()["study"]})
+        elif path == "/api/study/sessions/start":
+            self._study(lambda study: {
+                "session": study.start_session(
+                    body.get("context"), body.get("output"), body.get("output_detail")),
+                "queue_length": len(self.state.queue_view()),
+            })
+        elif path == "/api/study/sessions/interruption":
+            self._study(lambda study: {"session": study.record_interruption(
+                body.get("kind"), body.get("note"))})
+        elif path == "/api/study/sessions/end":
+            self._study(lambda study: {"session": study.end_session()})
+        elif path == "/api/study/sessions/keep":
+            self._study(lambda study: {"session": study.keep_session(
+                body.get("session_id"), body.get("note"))})
+        elif path == "/api/study/sessions/feedback":
+            self._study(lambda study: {"session": study.submit_feedback(
+                body.get("session_id"), body.get("answers"))})
+        elif path == "/api/study/sessions/feedback/skip":
+            self._study(lambda study: {"session": study.skip_feedback(
+                body.get("session_id"), body.get("reason"))})
+        elif path == "/api/study/sessions/feedback/correct":
+            self._study(lambda study: {"session": study.correct_feedback(
+                body.get("session_id"), body.get("answers"), body.get("reason"))})
+        elif path == "/api/study/sessions/exclude":
+            self._study(lambda study: {"session": study.exclude(
+                body.get("session_id"), body.get("reason"), body.get("note"))})
+        elif path == "/api/study/blocks/choice":
+            self._study(lambda study: {"block": study.submit_block_choice(
+                body.get("block"), body.get("chosen_session_id"))})
+        elif path == "/api/study/blocks/choice/correct":
+            self._study(lambda study: {"block": study.correct_block_choice(
+                body.get("block"), body.get("chosen_session_id"), body.get("reason"))})
+        elif path == "/api/study/blocks/reveal":
+            self._study(lambda study: {"block": study.reveal_block(body.get("block"))})
         elif path == "/api/blinded":
             self.state.toggle_blinded(bool(body["blinded"]))
             self._send_json({"blinded": self.state.blinded_mode})
@@ -183,22 +274,109 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
+        # Always revalidate: during prototype iteration the static files change
+        # often, and without this header browsers heuristically cache them and
+        # keep showing a stale player bar / app.js after edits.
+        self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
+        self.send_header("Pragma", "no-cache")
         self.end_headers()
         self.wfile.write(body)
 
     def _api_state(self):
         scan = self.state.scan_result
+        study = self.state.study
+        active = study.has_active_session()
         self._send_json({
             "library_root": os.path.basename(self.state.library_root),
             "track_count": len(self.state.tracks),
             "skipped_count": len(scan.skipped) if scan else 0,
             "duplicate_count": len(scan.duplicates) if scan else 0,
             "scanned": scan is not None,
-            "armed_algorithm": self.state.armed_label(),
+            # Inside a scored session the study assigns the behavior, so the
+            # selector shows no algorithm name at all until the session ends.
+            "armed_algorithm": "Assigned by study" if active else self.state.armed_label(),
+            "armed_algorithm_id": None if active else self.state.armed_algorithm,
             "blinded": self.state.blinded_mode,
-            "algorithms": [{"id": k, "label": v["label"]} for k, v in _algorithms_view().items()],
+            "algorithms": [] if active else [
+                {"id": k, "label": v["label"]} for k, v in _algorithms_view().items()],
             "event_count": self.state.journal.event_count(),
+            "scored_session_active": active,
         })
+
+    def _shuffle_response(self, body):
+        study = self.state.study
+        linked = {}
+        if study.has_active_session():
+            # Inside a scored session the study owns both the behavior and the
+            # pool: a shuffle is an early reshuffle with the same assigned
+            # behavior, and it is logged as part of the session.
+            pool_id = body.get("pool_id")
+            if pool_id and study.study and pool_id != study.study["pool"]["pool_id"]:
+                raise StudyError(
+                    "study_pool_fixed",
+                    "The study keeps its shuffle pool fixed for the whole session. Other "
+                    "pools can be shuffled again once the scored session ends.")
+            linked = study.reshuffle() or {}
+        else:
+            session = self.state.shuffle(body["pool_id"], seed=body.get("seed"))
+        session = self.state.active_session
+        return {
+            "session_id": session.session_id if session else None,
+            "queue": self.state.queue_view(),
+            **linked,
+        }
+
+    def _arm_response(self, algorithm):
+        if self.state.study.has_active_session():
+            # Refused rather than ignored: the session's queue must never change
+            # behavior, and the refusal names no algorithm.
+            raise StudyError(
+                "study_session_active",
+                "The queue behavior is assigned by the study while a scored session is in "
+                "progress. It can be chosen again once the session ends.")
+        self.state.arm_algorithm(algorithm)
+        return {"armed": self.state.armed_label()}
+
+    def _scorecard_response(self, study):
+        data = study.scorecard_data()
+        return {"markdown": study_export.render_scorecard(data), "data": data}
+
+    def _study_export(self):
+        study = self.state.study
+        bundle = study.export_bundle()
+        blob = study_export.build_package(bundle, study.scorecard_data())
+        stamped = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        self.send_response(200)
+        self.send_header("Content-Type", "application/zip")
+        self.send_header("Content-Disposition",
+                         f'attachment; filename="scored-study-{stamped}.zip"')
+        self.send_header("Content-Length", str(len(blob)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(blob)
+
+    def _study(self, handler):
+        """Run one study request. Every refusal is a stable code plus a fixed
+        sentence; an unexpected failure is journaled and answered generically,
+        because an exception text could name a blinded session's algorithm."""
+        try:
+            self._send_json(handler(self.state.study))
+        except StudyError as err:
+            self._send_json({"error": err.code, "message": err.message}, status=err.status)
+        except Exception as err:  # noqa: BLE001 - never echo an error text here
+            try:
+                self.state.journal.record_failure(
+                    "study", "request", "internal_error", "major",
+                    "The study action did not complete.",
+                    {"exception_type": type(err).__name__},
+                )
+            except Exception:  # noqa: BLE001
+                pass
+            self._send_json({
+                "error": "internal_error",
+                "message": "The study action did not complete. Check the Study page for the "
+                           "current state before trying again.",
+            }, status=500)
 
     def _api_scan(self):
         def progress(done, total, current):

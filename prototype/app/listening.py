@@ -80,6 +80,10 @@ class Encounter:
     started_wall: str
     starting_position_seconds: float
     source: str  # queue | manual | replay | repeat
+    # Stable queue identity at the moment the attempt began, so every event of
+    # the encounter can name both its shuffle session and queue revision.
+    shuffle_session_id: str | None = None
+    queue_revision: int | None = None
     # Live accumulators (the only mutable fields):
     countable_seconds: float = 0.0
     last_checkpoint_monotonic: float = 0.0
@@ -131,6 +135,23 @@ def listened_threshold(duration_seconds: float) -> float:
     return max(LISTEN_MIN_SECONDS, min(LISTEN_MAX_SECONDS, half))
 
 
+# Exposure and countable time are floating-point sums of playback positions,
+# so a listener who heard exactly the threshold can land a few ulps below it
+# (22.499999999999993 + 25.0 against 47.5). Rounding is about 1e-14 per banked
+# interval at exposures up to 240s, and nothing this short is audible, so both
+# thresholds are read as reached inside this margin. The player always uses
+# this margin. Replay applies the margin of the session's recorded numeric
+# policy (study_replay.py), so that evidence the player wrote under the older
+# strict comparison is still read as it was written.
+EXPOSURE_TOLERANCE_SECONDS = 1e-9
+
+
+def reaches_threshold(seconds: float, threshold: float,
+                      margin_seconds: float = EXPOSURE_TOLERANCE_SECONDS) -> bool:
+    """Whether a summed listening time meets a contract threshold."""
+    return seconds >= threshold - margin_seconds
+
+
 def apply_checkpoint(
     encounter: Encounter,
     state: LibraryListening,
@@ -140,6 +161,7 @@ def apply_checkpoint(
     *,
     playing: bool,
     seeked: bool = False,
+    margin_seconds: float = EXPOSURE_TOLERANCE_SECONDS,
 ) -> tuple[Encounter, list[str]]:
     """Accumulate countable time for the interval since the last checkpoint.
 
@@ -164,7 +186,17 @@ def apply_checkpoint(
     is_seek = seeked
     countable_interval = 0.0 if is_seek else position_delta
     if countable_interval > 0 and playing and not encounter.paused:
+        # Exposure is banked as the change of the cumulative countable time,
+        # not as the interval itself. The journal records only the cumulative
+        # counter, so replay (study_replay.py) re-derives exposure from
+        # differences of those counters; summing intervals and summing
+        # counter differences round differently in the last bits, which put
+        # the two just on opposite sides of a threshold (22.5 vs
+        # 22.499999999999993). The same operation on the same journaled
+        # values makes live and replay bit-for-bit equal.
+        countable_before = encounter.countable_seconds
         encounter.countable_seconds += countable_interval
+        banked = encounter.countable_seconds - countable_before
         track_state = state.get(encounter.track_id)
         state.set(
             TrackListeningState(
@@ -173,7 +205,7 @@ def apply_checkpoint(
                 last_listen_wall=track_state.last_listen_wall,
                 listens_ago=track_state.listens_ago,
                 last_exposure_monotonic=track_state.last_exposure_monotonic,
-                accumulated_exposure_seconds=track_state.accumulated_exposure_seconds + countable_interval,
+                accumulated_exposure_seconds=track_state.accumulated_exposure_seconds + banked,
                 coverage_open=track_state.coverage_open,
                 is_listened=track_state.is_listened,
             )
@@ -185,7 +217,7 @@ def apply_checkpoint(
     track_state = state.get(encounter.track_id)
     if (
         not encounter.became_meaningful
-        and encounter.countable_seconds >= MEANINGFUL_EXPOSURE_SECONDS
+        and reaches_threshold(encounter.countable_seconds, MEANINGFUL_EXPOSURE_SECONDS, margin_seconds)
     ):
         encounter.became_meaningful = True
         transitions.append("meaningful_exposure")
@@ -209,7 +241,7 @@ def apply_checkpoint(
     if (
         not encounter.became_listened
         and track_duration >= LISTEN_MIN_SECONDS
-        and track_state.accumulated_exposure_seconds >= threshold
+        and reaches_threshold(track_state.accumulated_exposure_seconds, threshold, margin_seconds)
     ):
         encounter.became_listened = True
         transitions.append("listened")
@@ -251,6 +283,7 @@ def end_encounter(
     reason: str,
     reached_natural_end: bool,
     final_position_seconds: float | None = None,
+    margin_seconds: float = EXPOSURE_TOLERANCE_SECONDS,
 ) -> tuple[Encounter, list[str]]:
     """Finalize an encounter, banking the final partial interval exactly.
 
@@ -260,12 +293,15 @@ def end_encounter(
     would record zero countable time for its final segment.
     """
     transitions: list[str] = []
-    # Bank the final interval up to the real stop position.
+    # Bank the final interval up to the real stop position. Thresholds are
+    # evaluated only when audio was delivered since the last checkpoint: an
+    # end at or behind that checkpoint banks nothing, fires nothing, and the
+    # end event records no position for replay to tell otherwise.
     stop_pos = final_position_seconds if final_position_seconds is not None else encounter.last_position_seconds
-    if stop_pos != encounter.last_position_seconds:
+    if stop_pos > encounter.last_position_seconds:
         encounter, final_transitions = apply_checkpoint(
             encounter, state, track_duration, now_monotonic,
-            position_seconds=stop_pos, playing=True,
+            position_seconds=stop_pos, playing=True, margin_seconds=margin_seconds,
         )
         transitions.extend(final_transitions)
 
