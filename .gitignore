@@ -16,3 +16,6 @@ venv/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Automated validation runtime evidence (ticket 10): isolated synthetic stores and run records.
+validation/runs/
