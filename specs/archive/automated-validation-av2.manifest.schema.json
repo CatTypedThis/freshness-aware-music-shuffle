@@ -1,0 +1,922 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:music-shuffle:automated-validation:manifest:2",
+  "title": "Automated validation preregistration manifest, av/2",
+  "description": "Structural schema. Section 6/10 of automated-validation.md also require semantic expansion, digest and isolation checks.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "experiment_version",
+    "status",
+    "approval",
+    "source",
+    "randomness",
+    "methods",
+    "settings",
+    "matrix",
+    "trajectories",
+    "inference",
+    "selection",
+    "budgets",
+    "paths",
+    "routing"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "av-manifest/2"
+    },
+    "experiment_version": {
+      "const": "av/2-proposed"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "approved"
+      ]
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record",
+        "decisions",
+        "execution_scope"
+      ],
+      "properties": {
+        "record": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/path"
+            }
+          ]
+        },
+        "decisions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "experiment_scope",
+              "comparator_eligibility",
+              "staged_resource_boundary"
+            ]
+          }
+        },
+        "execution_scope": {
+          "enum": [
+            "preparation_only",
+            "campaign"
+          ]
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "baseline_head",
+        "tree_sha256",
+        "input_index",
+        "listening_version",
+        "algorithm_version",
+        "numeric_policy",
+        "spec_sha256"
+      ],
+      "properties": {
+        "baseline_head": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "tree_sha256": {
+          "$ref": "#/$defs/nullableDigest"
+        },
+        "spec_sha256": {
+          "$ref": "#/$defs/nullableDigest"
+        },
+        "input_index": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/path"
+            }
+          ]
+        },
+        "listening_version": {
+          "const": "listening/2"
+        },
+        "algorithm_version": {
+          "const": "shuffle/2"
+        },
+        "numeric_policy": {
+          "const": "binary64-exposure-1e-9/2"
+        }
+      }
+    },
+    "randomness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "allocation_version",
+        "root",
+        "encoding",
+        "portable_draws",
+        "holdout_guard",
+        "cross_world_pairing"
+      ],
+      "properties": {
+        "allocation_version": {
+          "const": "av-seeds/1"
+        },
+        "root": {
+          "type": "string",
+          "minLength": 8
+        },
+        "encoding": {
+          "const": "sha256-length-prefixed-utf8"
+        },
+        "portable_draws": {
+          "const": "recorded-integers-and-binary64-keys/1"
+        },
+        "holdout_guard": {
+          "const": "freeze-before-unlock"
+        },
+        "cross_world_pairing": {
+          "const": "shared-exogenous-pair-group/1"
+        }
+      }
+    },
+    "methods": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "constructions",
+        "controls",
+        "proxy_candidates"
+      ],
+      "properties": {
+        "constructions": {
+          "const": [
+            "candidate_a",
+            "candidate_b"
+          ]
+        },
+        "controls": {
+          "const": [
+            "fresh_uniform",
+            "oldest_first",
+            "weights_only",
+            "best_of_several_proxy"
+          ]
+        },
+        "proxy_candidates": {
+          "const": 32
+        }
+      }
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "coverage",
+        "recency",
+        "cross_pool",
+        "settings_per_construction",
+        "construction_cells"
+      ],
+      "properties": {
+        "coverage": {
+          "const": [
+            {
+              "id": "low",
+              "floors": [
+                [
+                  30,
+                  8
+                ],
+                [
+                  70,
+                  20
+                ]
+              ]
+            },
+            {
+              "id": "default",
+              "floors": [
+                [
+                  30,
+                  10
+                ],
+                [
+                  70,
+                  25
+                ]
+              ]
+            },
+            {
+              "id": "high",
+              "floors": [
+                [
+                  30,
+                  12
+                ],
+                [
+                  70,
+                  30
+                ]
+              ]
+            },
+            {
+              "id": "earlier",
+              "floors": [
+                [
+                  25,
+                  10
+                ],
+                [
+                  60,
+                  25
+                ]
+              ]
+            },
+            {
+              "id": "later",
+              "floors": [
+                [
+                  40,
+                  10
+                ],
+                [
+                  80,
+                  25
+                ]
+              ]
+            }
+          ]
+        },
+        "recency": {
+          "const": [
+            "hybrid",
+            "time_only",
+            "listen_count_only"
+          ]
+        },
+        "cross_pool": {
+          "const": [
+            "full",
+            "source_only"
+          ]
+        },
+        "settings_per_construction": {
+          "const": 30
+        },
+        "construction_cells": {
+          "const": 60
+        }
+      }
+    },
+    "matrix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "histories",
+        "core",
+        "real_shape",
+        "robustness",
+        "phone_shape",
+        "expected_paired_seed_units",
+        "expected_external_tape_groups"
+      ],
+      "properties": {
+        "histories": {
+          "const": [
+            "cold",
+            "mature"
+          ]
+        },
+        "core": {
+          "$ref": "#/$defs/core"
+        },
+        "real_shape": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "same_factors_as",
+            "snapshot",
+            "snapshot_sha256",
+            "tracks",
+            "scenarios",
+            "total_seeds",
+            "screen_seeds",
+            "holdout_seeds"
+          ],
+          "properties": {
+            "same_factors_as": {
+              "const": "core"
+            },
+            "snapshot": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/$defs/path"
+                }
+              ]
+            },
+            "snapshot_sha256": {
+              "$ref": "#/$defs/nullableDigest"
+            },
+            "tracks": {
+              "const": 2429
+            },
+            "scenarios": {
+              "const": 48
+            },
+            "total_seeds": {
+              "const": 500
+            },
+            "screen_seeds": {
+              "const": 300
+            },
+            "holdout_seeds": {
+              "const": 200
+            }
+          }
+        },
+        "robustness": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pool_sizes",
+            "stresses",
+            "scenarios",
+            "total_seeds",
+            "screen_seeds",
+            "holdout_seeds"
+          ],
+          "properties": {
+            "pool_sizes": {
+              "const": [
+                30,
+                100,
+                2000,
+                10000
+              ]
+            },
+            "stresses": {
+              "const": [
+                "artist_concentration",
+                "album_concentration",
+                "heavy_skipping",
+                "short_sessions",
+                "partial_encounters",
+                "membership",
+                "buried_history",
+                "cross_pool_none",
+                "cross_pool_partial",
+                "cross_pool_full",
+                "cross_pool_overrides"
+              ]
+            },
+            "scenarios": {
+              "const": 88
+            },
+            "total_seeds": {
+              "const": 250
+            },
+            "screen_seeds": {
+              "const": 150
+            },
+            "holdout_seeds": {
+              "const": 100
+            }
+          }
+        },
+        "phone_shape": {
+          "const": {
+            "status": "unknown",
+            "requires_amendment": true
+          }
+        },
+        "expected_paired_seed_units": {
+          "const": {
+            "total": 70000,
+            "screen": 42000,
+            "holdout": 28000
+          }
+        },
+        "expected_external_tape_groups": {
+          "const": {
+            "total": 64000,
+            "screen": 38400,
+            "holdout": 25600
+          }
+        }
+      }
+    },
+    "trajectories": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mature_history_listens_per_n",
+        "method_warmup_listens_per_n",
+        "cold_warmup_listens_per_n",
+        "scored_listens_per_n",
+        "claim_entry_cutoff_per_n",
+        "attempt_cap_per_n",
+        "logical_day_cap",
+        "probe_every_listens_per_n"
+      ],
+      "properties": {
+        "mature_history_listens_per_n": {
+          "const": 3
+        },
+        "method_warmup_listens_per_n": {
+          "const": 3
+        },
+        "cold_warmup_listens_per_n": {
+          "const": 0
+        },
+        "scored_listens_per_n": {
+          "const": 12
+        },
+        "claim_entry_cutoff_per_n": {
+          "const": 3
+        },
+        "attempt_cap_per_n": {
+          "const": 240
+        },
+        "logical_day_cap": {
+          "const": null
+        },
+        "probe_every_listens_per_n": {
+          "const": 1
+        }
+      }
+    },
+    "inference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit",
+        "method",
+        "resamples",
+        "confidence",
+        "estimand",
+        "censoring",
+        "maximum_wait_statistic"
+      ],
+      "properties": {
+        "unit": {
+          "const": "paired-seed-cluster"
+        },
+        "method": {
+          "const": "percentile-linear"
+        },
+        "resamples": {
+          "const": 10000
+        },
+        "confidence": {
+          "const": 0.95
+        },
+        "estimand": {
+          "const": "metric_specific_seed_cluster"
+        },
+        "censoring": {
+          "const": "complete-primary-cohort-or-inconclusive"
+        },
+        "maximum_wait_statistic": {
+          "const": "observed_campaign_maximum"
+        }
+      }
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate",
+        "baseline",
+        "holdout_rescue",
+        "practical_controls",
+        "product_claim_policy"
+      ],
+      "properties": {
+        "candidate": {
+          "const": "section-6-pareto-frozen-one"
+        },
+        "baseline": {
+          "const": "section-8-screening-rank"
+        },
+        "holdout_rescue": {
+          "const": false
+        },
+        "practical_controls": {
+          "const": [
+            "weights_only",
+            "best_of_several_proxy"
+          ]
+        },
+        "product_claim_policy": {
+          "const": "full_authorized_only"
+        }
+      }
+    },
+    "budgets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pilot",
+        "campaign"
+      ],
+      "properties": {
+        "pilot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "workers",
+            "process_tree_rss_gib",
+            "aggregate_wall_minutes",
+            "evidence_gib",
+            "min_free_gib"
+          ],
+          "properties": {
+            "workers": {
+              "const": 1
+            },
+            "process_tree_rss_gib": {
+              "const": 2
+            },
+            "aggregate_wall_minutes": {
+              "const": 15
+            },
+            "evidence_gib": {
+              "const": 1
+            },
+            "min_free_gib": {
+              "const": 2
+            }
+          }
+        },
+        "campaign": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "approval_record",
+                "pilot_report_sha256",
+                "design_manifest_sha256",
+                "workers",
+                "process_tree_rss_gib",
+                "cpu_hours",
+                "aggregate_wall_hours",
+                "evidence_gib",
+                "min_free_gib"
+              ],
+              "properties": {
+                "approval_record": {
+                  "$ref": "#/$defs/path"
+                },
+                "pilot_report_sha256": {
+                  "$ref": "#/$defs/digest"
+                },
+                "workers": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "process_tree_rss_gib": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "cpu_hours": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "aggregate_wall_hours": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "evidence_gib": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "min_free_gib": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "design_manifest_sha256": {
+                  "$ref": "#/$defs/digest"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "paths": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_root",
+        "fixture_root",
+        "synthetic_subdir",
+        "forbidden_data_roots",
+        "forbidden_ports"
+      ],
+      "properties": {
+        "run_root": {
+          "const": "validation/runs"
+        },
+        "fixture_root": {
+          "const": "validation/fixtures/portable-v2"
+        },
+        "synthetic_subdir": {
+          "const": "synthetic"
+        },
+        "forbidden_data_roots": {
+          "const": [
+            "prototype/data"
+          ]
+        },
+        "forbidden_ports": {
+          "const": [
+            8765
+          ]
+        }
+      }
+    },
+    "routing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "product_decision_record",
+        "general_all_songs_default",
+        "inherited_full_default",
+        "override_modes",
+        "precedence",
+        "partial_effect",
+        "history_application_default",
+        "saved_history_checkbox_default",
+        "imports",
+        "worlds"
+      ],
+      "properties": {
+        "version": {
+          "const": "routing/1"
+        },
+        "product_decision_record": {
+          "const": ".scratch/freshness-aware-shuffle/issues/18-plan-automated-validation.md"
+        },
+        "general_all_songs_default": {
+          "const": "none"
+        },
+        "inherited_full_default": {
+          "const": false
+        },
+        "override_modes": {
+          "const": [
+            "inherit",
+            "none",
+            "partial",
+            "full"
+          ]
+        },
+        "precedence": {
+          "const": "explicit_source_route_over_general_default"
+        },
+        "partial_effect": {
+          "const": "meaningful-exposure-05-half-soft-no-hard"
+        },
+        "history_application_default": {
+          "const": "future_only"
+        },
+        "saved_history_checkbox_default": {
+          "const": false
+        },
+        "imports": {
+          "const": "original_source_only_no_recursive_credit"
+        },
+        "worlds": {
+          "const": [
+            "none",
+            "partial",
+            "full",
+            "overrides"
+          ]
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "approved"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "approval": {
+            "properties": {
+              "record": {
+                "$ref": "#/$defs/path"
+              },
+              "decisions": {
+                "const": [
+                  "experiment_scope",
+                  "comparator_eligibility",
+                  "staged_resource_boundary"
+                ]
+              }
+            }
+          },
+          "source": {
+            "properties": {
+              "tree_sha256": {
+                "$ref": "#/$defs/digest"
+              },
+              "spec_sha256": {
+                "$ref": "#/$defs/digest"
+              },
+              "input_index": {
+                "$ref": "#/$defs/path"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "approval": {
+            "properties": {
+              "execution_scope": {
+                "const": "campaign"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "const": "approved"
+          },
+          "budgets": {
+            "properties": {
+              "campaign": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "approval_record",
+                  "pilot_report_sha256",
+                  "design_manifest_sha256",
+                  "workers",
+                  "process_tree_rss_gib",
+                  "cpu_hours",
+                  "aggregate_wall_hours",
+                  "evidence_gib",
+                  "min_free_gib"
+                ],
+                "properties": {
+                  "approval_record": {
+                    "$ref": "#/$defs/path"
+                  },
+                  "pilot_report_sha256": {
+                    "$ref": "#/$defs/digest"
+                  },
+                  "workers": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "process_tree_rss_gib": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "cpu_hours": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "aggregate_wall_hours": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "evidence_gib": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "min_free_gib": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "design_manifest_sha256": {
+                    "$ref": "#/$defs/digest"
+                  }
+                }
+              }
+            }
+          },
+          "matrix": {
+            "properties": {
+              "real_shape": {
+                "properties": {
+                  "snapshot": {
+                    "$ref": "#/$defs/path"
+                  },
+                  "snapshot_sha256": {
+                    "$ref": "#/$defs/digest"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "nullableDigest": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/digest"
+        }
+      ]
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*\\\\)(?!.*:)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._/-]+$"
+    },
+    "core": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tracks",
+        "session_listens",
+        "reshuffle",
+        "preferred_shares",
+        "scenarios",
+        "total_seeds",
+        "screen_seeds",
+        "holdout_seeds"
+      ],
+      "properties": {
+        "tracks": {
+          "const": 2429
+        },
+        "session_listens": {
+          "const": [
+            5,
+            20,
+            50,
+            100
+          ]
+        },
+        "reshuffle": {
+          "const": [
+            "normal",
+            "frequent"
+          ]
+        },
+        "preferred_shares": {
+          "const": [
+            0,
+            0.05,
+            0.2
+          ]
+        },
+        "scenarios": {
+          "const": 48
+        },
+        "total_seeds": {
+          "const": 500
+        },
+        "screen_seeds": {
+          "const": 300
+        },
+        "holdout_seeds": {
+          "const": 200
+        }
+      }
+    }
+  }
+}

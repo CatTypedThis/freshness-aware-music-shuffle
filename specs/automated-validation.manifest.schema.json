@@ -1,0 +1,295 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.invalid/music-shuffle/av-manifest-3.schema.json",
+  "title": "Ticket 18 scoped correctness and snapshot manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "experiment_version",
+    "status",
+    "approval",
+    "source",
+    "methods",
+    "configuration",
+    "snapshots",
+    "randomness",
+    "inference",
+    "budgets",
+    "paths",
+    "routing",
+    "claims",
+    "deferred"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "av-manifest/3"
+    },
+    "experiment_version": {
+      "const": "av/3-scoped"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "approved"
+      ]
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record",
+        "execution_scope"
+      ],
+      "properties": {
+        "record": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^(?!/)(?!.*\\\\)(?!.*:)(?!.*(?:^|/)\\.{1,2}(?:/|$))[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$"
+            }
+          ]
+        },
+        "execution_scope": {
+          "const": "m1_and_snapshot_only"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tree_sha256",
+        "spec_sha256",
+        "input_index",
+        "listening_version",
+        "algorithm_version",
+        "numeric_policy"
+      ],
+      "properties": {
+        "tree_sha256": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "spec_sha256": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "input_index": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^(?!/)(?!.*\\\\)(?!.*:)(?!.*(?:^|/)\\.{1,2}(?:/|$))[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$"
+            }
+          ]
+        },
+        "listening_version": {
+          "const": "listening/2"
+        },
+        "algorithm_version": {
+          "const": "shuffle/2"
+        },
+        "numeric_policy": {
+          "const": "binary64-exposure-1e-9/2"
+        }
+      }
+    },
+    "methods": {
+      "const": [
+        "candidate_a",
+        "candidate_b",
+        "fresh_uniform",
+        "weights_only",
+        "oldest_first"
+      ]
+    },
+    "configuration": {
+      "const": {
+        "recency": "hybrid",
+        "floors": [
+          [
+            30,
+            10
+          ],
+          [
+            70,
+            25
+          ]
+        ],
+        "claim_policy": "full_authorized_only",
+        "routing_world": "direct_only"
+      }
+    },
+    "snapshots": {
+      "const": {
+        "fixture_version": "av-snapshots/1",
+        "sizes": [
+          2429,
+          10000
+        ],
+        "states": [
+          "mixed",
+          "near_completion"
+        ],
+        "positive_preference_shares": [
+          0,
+          0.05,
+          0.2
+        ],
+        "paired_seeds_per_snapshot": 200,
+        "expected_snapshots": 12,
+        "expected_seed_groups": 2400,
+        "expected_queues": 12000
+      }
+    },
+    "randomness": {
+      "const": {
+        "allocation_version": "av-snapshot-seeds/1",
+        "root": "av3-snapshot-proposed",
+        "portable_draws": "recorded-integers-and-binary64-keys/1",
+        "holdout_use": false
+      }
+    },
+    "inference": {
+      "const": {
+        "unit": "metric_specific_paired_group",
+        "resamples": 10000,
+        "confidence": 0.95,
+        "method": "percentile-linear",
+        "claim_scope": "pointwise_exploratory_only",
+        "heard_return_margin": "C-((k-c)/k)*W",
+        "per_queue_unit": "paired-seed-group",
+        "overlap_rank_unit": "disjoint-seed-pair",
+        "per_queue_units": 200,
+        "overlap_rank_units": 100
+      }
+    },
+    "budgets": {
+      "const": {
+        "snapshot": {
+          "workers": 1,
+          "process_tree_rss_gib": 2,
+          "aggregate_wall_minutes": 60,
+          "evidence_gib": 2,
+          "min_free_gib": 4
+        },
+        "full_campaign": null
+      }
+    },
+    "paths": {
+      "const": {
+        "run_root": "validation/runs",
+        "fixture_root": "validation/fixtures/portable-v2",
+        "synthetic_subdir": "synthetic",
+        "forbidden_data_roots": [
+          "prototype/data"
+        ],
+        "forbidden_ports": [
+          8765
+        ]
+      }
+    },
+    "routing": {
+      "const": {
+        "version": "routing/1",
+        "product_decision_record": ".scratch/freshness-aware-shuffle/issues/18-plan-automated-validation.md",
+        "general_all_songs_default": "none",
+        "inherited_full_default": false,
+        "override_modes": [
+          "inherit",
+          "none",
+          "partial",
+          "full"
+        ],
+        "precedence": "explicit_source_route_over_general_default",
+        "partial_effect": "meaningful-exposure-05-half-soft-no-hard",
+        "history_application_default": "future_only",
+        "saved_history_checkbox_default": false,
+        "imports": "original_source_only_no_recursive_credit",
+        "worlds": [
+          "none",
+          "partial",
+          "full",
+          "overrides"
+        ]
+      }
+    },
+    "claims": {
+      "const": {
+        "quantitative_status": "not_established",
+        "listening_status": "not_run",
+        "validated": false,
+        "default_change": "requires_review"
+      }
+    },
+    "deferred": {
+      "const": [
+        "full_06_matrix",
+        "thirty_setting_screening",
+        "best_of_several_proxy",
+        "longitudinal_tail_validation",
+        "strongest_practical_baseline_selection",
+        "formal_phone_study"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "approved"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "approval": {
+            "properties": {
+              "record": {
+                "type": "string",
+                "pattern": "^(?!/)(?!.*\\\\)(?!.*:)(?!.*(?:^|/)\\.{1,2}(?:/|$))[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$"
+              }
+            }
+          },
+          "source": {
+            "properties": {
+              "tree_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "spec_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "input_index": {
+                "type": "string",
+                "pattern": "^(?!/)(?!.*\\\\)(?!.*:)(?!.*(?:^|/)\\.{1,2}(?:/|$))[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

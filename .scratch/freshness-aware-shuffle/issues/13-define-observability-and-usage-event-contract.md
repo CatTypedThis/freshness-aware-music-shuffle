@@ -1,9 +1,28 @@
 # Define the Observability and Usage-Event Contract
 
+Delivery lane: Planning: user participation
+Readiness: complete; historical work, no action requested
+User participation: No action requested; historical planning is complete
+
 Type: grilling
 Status: resolved
 Claimed by: Codex
 Blocked by: 06
+
+## Presentation and rollout extension: 2026-11-29
+
+The first Android app records ordinary use and provides optional ratings/comments.
+No intrusive prompts, forced per-track ratings or required response to continue
+playback. Ticket 11 decides feedback scale/scope and evidence-page presentation;
+18 defines ordinary measures; 21 implements them. The page must explain recorded
+amounts/types and missing information without inventing a normal-use target.
+
+A future formal method is planned in 22 and built in 27. Its page must show exact
+required information/amounts, recorded progress and missing actions without leaking
+assignments. Collection complete does not mean validation passed. These user-facing
+progress labels extend the Test Data presentation, not raw diagnostic chrome.
+Direct contribution remains in 26; 11 decides rollout/provider. Nothing here
+permits automatic upload or deletion of unsent evidence.
 
 ## Question
 
@@ -421,3 +440,19 @@ view provides readable timelines, queues, partial listening, and errors. Raw
 fields, exhaustive tracing, replay tools, and live inspection stay behind
 developer mode, preserving a consumer-quality experience for friends and other
 organic testers.
+
+## Lightweight requirement review input: 2026-11-30
+
+Kirill explicitly requires lightweight ordinary operation and discussion of
+feature conflicts. The mobile 250 MB soft budget above is not a hard bound:
+unsent detail continues growing indefinitely. Ticket 18 must reconcile bounded
+detailed evidence with essential history, retrospective routing reapplication
+and replay before 12 compiles the phone contract. This records a known conflict,
+not approval to delete evidence or silently change the retained policy.
+
+Ownership clarification (Kirill, 2026-11-30): 12 owns the lightweight phone
+retention recommendation and user decision before persistence/evidence build,
+including unsent growth, exact old-queue replay and saved-history reapplication.
+20/21 verify the adopted policy; 26 handles contribution-specific compaction
+later. This supersedes the request above to resolve phone retention within 18.
+Existing no-deletion rules remain until explicitly amended.

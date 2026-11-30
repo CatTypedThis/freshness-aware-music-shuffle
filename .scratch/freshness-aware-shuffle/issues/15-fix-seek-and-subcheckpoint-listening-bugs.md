@@ -1,5 +1,9 @@
 # Fix Seek-Inflation and Sub-Checkpoint Countable-Time Loss
 
+Delivery lane: GLM execution
+Readiness: complete; historical work, no action requested
+User participation: No action requested; execution is complete
+
 Type: task
 Status: resolved
 Blocked by: (none — surfaced by 09, independent fix)

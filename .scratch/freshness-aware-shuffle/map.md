@@ -1,38 +1,120 @@
-# Freshness-Aware Shuffle Prototype and MVP Plan
+# Freshness-Aware Shuffle: Android Delivery and Validation
 
 Label: wayfinder:map
+Updated: 2026-11-30
+Current stage: 10.M1 passed and reviewed on 2026-11-30 (uncommitted); 12 ready; 19 waits on approved 12
 
 ## Destination
 
-Produce a working Windows prototype that validates freshness-aware shuffle
-against a real local music library, then use the evidence to produce a
-decision-complete specification and implementation plan for an Android-first,
-eventually cross-platform mobile MVP.
+Build a useful offline Android music player. Give it algorithm options, optional
+ratings/comments and clear information about recorded/missing validation evidence.
+Then plan and run real listening validation on the phone. Android remains Kirill's
+primary daily-use/test platform. Deliver it working with some polish before iOS
+device access is needed; iOS follows for friends/testers without waiting for a
+fully finalized Android product. Plan portable boundaries now.
+A usable app and a validated algorithm are separate outcomes.
 
-## Notes
+## Confirmed sequence and scope
 
-- This map explicitly carries execution through a throwaway validation
-  prototype. It does not carry execution into the production mobile app.
-- The prototype is Windows-only, uses the user's real library read-only, and
-  may supplement it with synthetic libraries for controlled experiments.
-- The product is a standalone local music player. Its core playback, history,
-  queue, and shuffle functions work offline without an account or cloud
-  service.
-- A shuffle creates a stable queue over a chosen shuffle pool. Global listening
-  history follows a track across pools.
-- Being queued is not being listened to. Previous queue position and the
-  portion of the queue actually reached must remain distinguishable.
-- Validation requires both measurable improvement over baselines and positive
-  real-session listening feedback.
-- The MVP focuses on local playback, freshness-aware shuffle, history, queue
-  control, shuffle pools, and bounded preference boosts.
-- Use `background-research` for research tickets, `prototype` for prototype
-  tickets, and `grilling` plus `domain-modeling` for product decisions.
-- Refer to the project glossary in `CONTEXT.md`.
+- Kirill confirmed: basic correctness/replay checks first; Android construction
+  can then proceed without waiting for the larger quantitative campaign.
+- First app: automatic local records plus optional ratings/comments. No forced
+  per-track responses or intrusive interruption. Plan a formal study later.
+- Target: Samsung Galaxy A35 5G, reported Android 17. Scan the phone's actual
+  music library, which differs from Windows and may be larger.
+- The default is provisional. Final validation still requires all three 06 gates.
+  The existing formal study standard remains until explicitly amended in 22.
+- Normal mode selection arms the next explicit Shuffle. It never reorders the
+  active queue. User-accessible algorithm options remain a product requirement.
+- Local playback/history/queues/shuffle work offline without an account or server.
+  Files remain read-only. Use only free/open-source technical options.
+- Preserve actual-listening history, stable queues, per-pool coverage, bounded
+  preferences, privacy, replay and strict test/genuine-data separation.
+- The Windows prototype remains a reference/experiment tool. Genuine study use
+  is deferred to a usable phone app, not required on Windows.
+- iOS follow-on planning belongs in 11/12 now. Kirill has no iOS device currently;
+  its build/device checks must not gate Android delivery or appropriate polish.
+  Kirill approved upfront Kotlin Multiplatform core and Compose Multiplatform
+  shared screens in 11. iOS resources and exact execution/distribution scope
+  remain open; iOS parity requires actual checks.
+  No new tickets, iOS implementation or paid tools are authorized by this update.
 
-## Decisions so far
+## Work lanes and readiness
+
+**Planning: user participation** means the agent prepares options/recommendations
+and Kirill supplies required judgements. **GLM execution** means bounded work
+under a completed brief. **User execution: listening** means real listening and
+feedback, which an agent cannot supply. Phone acceptance checks in GLM build
+tickets are short hardware checks, not listening studies.
+
+A lane does not mean ready. Ready planning tickets can start discussion now.
+GLM tasks stay blocked until decisions, exact paths/commands/checks and inputs
+exist. This map revision does not authorize implementation. Do not add tickets
+without first telling Kirill. Suggest the next step when closing a ticket.
+
+## Active and future work
+
+| Ticket | Work | Lane | Readiness / prerequisite |
+| --- | --- | --- | --- |
+| [18](issues/18-plan-automated-validation.md) | Exact experiments and evidence measures | Planning: user participation | Resolved: [scoped contract approved](../../specs/automated-validation-snapshot.md),2026-11-30 |
+| [12](issues/12-write-mvp-spec-and-plan.md) | Review phone resource/retention policy; compile mobile spec and GLM briefs | Planning: user participation, then GLM execution | 11/18 resolved; ready for resource/retention review and spec preparation |
+| [10](issues/10-run-real-library-validation.md) | Automated correctness and quantitative comparisons | GLM execution | M1 passed 2026-11-30; M2 waits for a separate request and the controls' own-rule checks |
+| [19](issues/19-build-android-tracer.md) | First connected Android slice | GLM execution | Approved 12; 10.M1 has passed |
+| [20](issues/20-build-everyday-android-player.md) | Useful offline daily player | GLM execution | 19 |
+| [21](issues/21-build-algorithm-options-and-feedback.md) | Mode options, optional feedback, evidence page | GLM execution | 20 and approved 12 |
+| [22](issues/22-plan-phone-listening-study.md) | Choose a meaningful, non-intrusive formal study process | Planning: user participation | Review usable 20/21 first |
+| [27](issues/27-build-approved-phone-study.md) | Build approved study and exact progress targets | GLM execution | Approved 22 |
+| [28](issues/28-confirm-phone-study-readiness.md) | Review actual baseline, timing, data and launch setup | Planning: user participation | Full 10 plus 20/21/22/27 |
+| [23](issues/23-run-phone-listening-study.md) | Genuine phone study | User execution: listening | Go decision in 28 |
+| [24](issues/24-analyse-phone-validation.md) | Verify exports and evaluate results | GLM execution | Approved analysis plan and 23 evidence |
+| [25](issues/25-decide-validated-default.md) | Decide final default and product direction | Planning: user participation | 10/24 results |
+| [26](issues/26-build-private-test-data-contribution.md) | Direct private contribution for testers | GLM execution | Provider/rollout in 11; approved 12; exports from 21 |
+
+11 and18 are resolved. On separate requests,12 prepares mobile build contracts
+and10.M1 checks shared correctness/replay. Once 10.M1 passes, 19-21 can
+build the app while the remaining campaign is a separate workstream. No automatic
+parallel agent delegation is implied. Full quantitative results are needed for
+formal launch in 28. Ticket numbers identify work; they are not execution order.
+
+26 preserves the contribution goal and is deferred until friend testing under 11.
+No provider is selected. Personal release requires verified manual export/cable
+transfer and restorable manual backup; no upload is a playback dependency.
+
+## Required feedback and evidence experience
+
+- Built-in rating/comment access, with no forced response to continue playback.
+- Ordinary-use counts and recording health, plus clear gaps in information.
+- 11's approved exploration/1 initial/broader checkpoints guide first/repeated
+  experience (10 distinct qualifying listens, then that amount on each of 3 dates).
+  They are not statistical sufficiency or validation. No additional invented
+  hours/skip/half-listen/comment quota or percentage validated. Feedback stays optional.
+- A clear Not configured state before a formal method is approved.
+- After 22/27: required evidence type, required amount, recorded amount, missing
+  information and next action. Show validity separately from completed feedback.
+- Keep optional comments distinct from controlled-study evidence. Keep collection
+  complete distinct from analysis complete and validation passed.
+- While blinded, show neutral progress without true per-arm counts, future schedule,
+  identifying diagnostics or unapproved timing clues.
+
+## Review and decision record
+
+See [the comprehensive review](ticket-redesign-20261129.md) for the audit of all
+existing tickets, alternatives, evidence ownership and confirmation ledger.
+Product/architecture decisions belong to 11; precise experiments to 18; formal
+study method to 22. These decisions are explicit planning work, not guesses left
+to a delegated GLM implementation task.
+
+## Decisions and completed work
+
 
 <!-- Resolved ticket pointers are appended here. -->
+
+- [11 Functional Android App and Feedback Experience](issues/11-decide-mobile-mvp-design.md):
+  full Android-first daily player, KMP core/Compose Multiplatform screens, fresh
+  phone history, stable algorithm selection, optional queue feedback/skip reasons,
+  approved exploratory 10/3 indicator, manual cable export and restorable backup.
+  Independent planning review passed after correcting manual-listening attribution.
+  Next: remaining 18 decisions, then a separate request for 12. No app built here.
 
 - [Audit the Real Music Library](issues/04-audit-real-library.md) — the 2,429-track
   primary real-world library is the validation pool; a smaller secondary
@@ -46,7 +128,7 @@ eventually cross-platform mobile MVP.
 
 - [Define the Validation Standard](issues/06-define-validation-standard.md) —
   the shuffle must pass independent contract, quantitative, and label-hidden
-  listening gates against five causal baselines, with preregistered holdouts
+  listening gates against four retained baselines (deck removed on 2026-11-30), with preregistered holdouts
   and explicit waiting-tail bounds.
 
 - [Prototype Candidate Shuffle Behavior](issues/07-prototype-shuffle-behavior.md)
@@ -72,27 +154,54 @@ eventually cross-platform mobile MVP.
 - [Fix Seek-Inflation and Sub-Checkpoint Countable-Time Loss](issues/15-fix-seek-and-subcheckpoint-listening-bugs.md)
   — seeks are now flagged by the frontend and bank zero countable time, and the
   final partial interval before a skip/stop is banked via the real stop
-  position; both verified by regression tests against the live server.
+  position; both verified by regression tests against an isolated instance.
 
-## Not yet specified
+- [Test Isolation and State Hygiene](issues/17-test-isolation-and-state-hygiene.md)
+  — the e2e and regression suites previously wrote fake playback into the
+  real listening journal; both now boot isolated servers on temp data dirs and
+  refuse the live port, and the contaminated state was rebuilt from genuine
+  events only.
 
-- Further candidate-specific failure modes or controls may emerge only after
-  the now-specified scored-session harness enables genuine listening sessions.
-- The production implementation plan's detailed module seams, performance
-  budgets, and migration path depend on Android research and prototype
-  evidence.
-- The later-feature roadmap can be sharpened after the shuffle-focused MVP
-  boundary has been validated.
+- [Complete the Scored-Session Validation Harness](issues/16-complete-scored-session-validation-harness.md):
+  the Study tab carries the whole blinded protocol: six preregistered
+  balanced blocks under neutral codes, the exact validity rule, corrections and
+  exclusions that only append, per-block reveal, and an export whose verifier
+  reads blinding from the hash chain; the participant flow passes a real
+  headless-browser run on disposable state. The harness records evidence for
+  the study and does not evaluate the listening gate.
 
-## Out of scope
 
-- Building and releasing the production Android or iOS app; this effort ends
-  with its validated MVP specification and implementation plan.
-- Implementing cover-art search, metadata correction, cutting, equalization,
-  or other modification of music files.
-- Implementing contextual mixes such as Calm, Morning, Gym, or Sleep.
-- Accounts, cloud sync, streaming catalogues, and online-dependent core
-  playback.
-- [Prototype the Deep-Sea Mobile Visual Direction](issues/14-prototype-deep-sea-mobile-visual-direction.md)
-  — deferred beyond this effort; the supplied theme remains tentative
-  inspiration until visual identity becomes a material concern.
+## Historical research
+
+- [01 Existing approaches](issues/01-research-existing-shuffle-approaches.md)
+- [02 Shuffle theory](issues/02-research-shuffle-theory.md)
+- [03 Android constraints](issues/03-research-android-local-playback.md)
+
+These resolved reports are inputs, not current platform-version guarantees.
+Recheck relevant official requirements in 11/19 before pinning the toolchain.
+
+## Deferred and excluded work
+
+- [14 Deep-sea visual direction](issues/14-prototype-deep-sea-mobile-visual-direction.md)
+  is deferred. No theme is selected. Readable layout/accessibility remain required.
+- iOS is a near-term follow-on planning target after a working Android app.
+  Actual implementation still needs an agreed scope and separate request;
+  store publication and commercial release remain outside current authorization.
+- No music-file editing, cover-art search, equalization or contextual mixes.
+- No streaming catalogue, account-dependent playback or cross-device cloud sync.
+  Optional deliberate private test-data contribution in 26 is separate from sync.
+
+## Scoped validation and lightweight ownership: 2026-11-30
+
+18 now prepares an av/3 M1-plus-snapshot contract, not the old full matrix.
+10.M1 can unblock Android with approved 12; snapshots remain exploratory and full
+quantitative/study claims remain deferred. 12 owns phone size/retention budgets,
+unsent growth and old-replay/saved-history tradeoffs before persistence/evidence
+build. 20/21 verify the policy; 26 handles later contribution; 22 reviews gradual
+ordinary-use/future-tester evidence. No new ticket was added. The frequent-skip
+preference prompt is saved in 21 as outside current scope.
+
+Closure update,2026-11-30: Kirill approved and closed18. Its exact scoped M1/
+snapshot contract and stop limits are accepted. Suggested next:10.M1;12 can
+prepare the phone specification. Actual passing M1 still gates19. No execution
+started and no new ticket was added.

@@ -1,5 +1,9 @@
 # Research Existing Shuffle Approaches
 
+Delivery lane: GLM execution
+Readiness: complete; historical work, no action requested
+User participation: No action requested; execution is complete
+
 Type: research
 Status: resolved
 

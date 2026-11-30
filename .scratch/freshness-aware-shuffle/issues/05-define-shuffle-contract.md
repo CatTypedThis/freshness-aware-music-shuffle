@@ -1,5 +1,9 @@
 # Define the Freshness-Aware Shuffle Contract
 
+Delivery lane: Planning: user participation
+Readiness: complete; historical work, no action requested
+User participation: No action requested; historical planning is complete
+
 Type: grilling
 Status: resolved
 Claimed by: Codex
@@ -14,6 +18,19 @@ long-unheard coverage, and bounded user preference boosts?
 ## Comments
 
 ## Answer
+
+### Subsequent product amendment: 2026-11-30
+
+Ticket 18 now records Kirill's approved listening-history routing controls.
+All Songs ignores separate-playlist listening by default; optional imports use
+the existing partial-exposure treatment, with a dependent full-listen option.
+Per-playlist exceptions override general defaults. Changes affect future
+listening unless the user selects the saved-history checkbox. Preserve source
+facts and active queues. See [18's current specification](../../../specs/automated-validation.md)
+section 3 for the authoritative current policy and remaining technical work.
+The unconditional global-history wording below records the original design;
+do not port it as the current app default. The required full/source-only
+experimental comparisons remain requirements of 06, to be reconciled in 18.
 
 ### Stable queue and pool
 

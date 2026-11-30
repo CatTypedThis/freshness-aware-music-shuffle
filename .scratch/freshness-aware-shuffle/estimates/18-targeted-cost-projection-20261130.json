@@ -1,0 +1,11 @@
+[
+  {
+    "scope": "proposed matched-snapshot decision pilot only:2mature states x3preferred shares x2sizes x200paired seeds x5existing methods",
+    "queues": 12000,
+    "generation_minutes": 22.059887999639614,
+    "json_encoding_minutes": 4.018400000350084,
+    "queue_zlib_MiB": 669.7414398193359,
+    "queue_json_GiB": 16.28921516239643,
+    "excluded": "snapshot setup, new v2 logic, RNG tapes, compression CPU, disk IO, journal, projection and statistical summaries; not the full validation standard"
+  }
+]

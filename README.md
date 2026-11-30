@@ -8,7 +8,8 @@ This repository currently contains the Windows validation prototype. It scans
 a local music library read-only, creates stable freshness-aware queues, plays
 audio in the browser, and records a replayable local journal for evaluating the
 shuffle behavior. The eventual product target is an Android-first mobile app,
-with iOS planned after the core model is validated.
+with Android as the main daily-use/test platform. iOS is planned for friends and
+testers after Android is working with some polish, without waiting for its finalization.
 
 > **Status:** active prototype validation. The player is usable, while the
 > shuffle candidates and measurement approach are still being tested against a
@@ -68,16 +69,40 @@ Focused regression and flow checks are included in `prototype/`:
 python prototype/ticket15_regression_test.py
 python prototype/persistence_test.py
 python prototype/e2e_flow_test.py
+python prototype/study_harness_test.py
+python prototype/evidence_path_test.py
+python prototype/journal_migration_test.py
 ```
+
+Every suite boots its own server on a temporary data directory and an
+ephemeral port, so none of them writes to the listening history in
+`prototype/data/`. The suites that need tracks scan the real library read-only;
+set `MUSIC_LIBRARY_ROOT` to choose it explicitly.
 
 `prototype/smoke_test.py` is the original large-library validation harness. It
 expects `MUSIC_LIBRARY_ROOT` to point to a representative validation library
 containing all five supported audio formats.
 
+The prototype also carries the scored-session listening study that the
+validation standard requires: preregistered balanced blocks, label-hidden
+until each block's everyday-use choice, with an export package and a standalone
+verifier. It records evidence for the study; it does not evaluate the
+listening gate. See the prototype README.
+
 ## Project direction
 
-The immediate work is to complete real-world prototype testing, compare the
-candidate shuffle strategies, and use that evidence to choose the mobile MVP
-behavior. The issue documents under `.scratch/freshness-aware-shuffle/issues/`
-record resolved decisions and the remaining path rather than presenting the
-prototype as a finished product.
+The next work is to plan and build a useful Android player. Basic correctness
+and replay checks come first; the larger automated algorithm comparisons can
+proceed separately. The first app records ordinary use and offers optional
+ratings/comments without interrupting playback or requiring per-track responses.
+It scans the phone's actual music library rather than assuming the Windows one.
+
+Algorithm options and an evidence page are required. The page distinguishes
+recorded data, missing information and a later formal study. Formal listening
+validation is planned after the phone app is useful. The algorithm remains
+provisional until all validation gates pass.
+
+See [the current project map](.scratch/freshness-aware-shuffle/map.md) and
+[the ticket review and confirmed decisions](.scratch/freshness-aware-shuffle/ticket-redesign-20261129.md).
+Tickets distinguish planning that needs user input, GLM execution and actual
+user listening. No Android app has been implemented yet.

@@ -1,11 +1,73 @@
 # Define the Validation Standard
 
+Delivery lane: Planning: user participation
+Readiness: complete; historical work, no action requested
+User participation: No action requested; historical planning is complete
+
 Type: grilling
 Status: resolved
 Claimed by: Codex
 Blocked by: 01, 02, 05
 
-## Question
+## Sequencing amendment: 2026-11-29
+
+Kirill changed the delivery sequence. Basic correctness/replay checks precede
+Android construction; the full quantitative campaign can proceed separately.
+A useful Android app with automatic records and optional ratings/comments comes
+before formal-study planning. Genuine listening validation belongs on that app.
+Ticket 10 now owns automated validation; 22 plans the future phone method, 27
+builds it, 28 approves launch, 23 collects and 24 analyses evidence. All three
+gates and the thresholds below remain required for a final validation claim.
+The method below is retained until Kirill approves a prospective amendment in 22.
+Optional ordinary feedback does not silently replace it.
+
+## Comparison-scope amendment: 2026-11-30
+
+Kirill approved removing the mandatory persistent-deck evaluation after reviewing
+its product decision value. It is no longer a required computer comparison,
+implementation deliverable or eligible phone-study baseline. It may be proposed
+later as a targeted diagnostic only when a concrete problem and low cost justify
+it. Informational/advertising value alone does not justify a campaign.
+
+The current required suite therefore has four controls: fresh uniform,
+weights-only, oldest-first diagnostic and the best-of-several proxy. A/B remain
+the candidates. No other experiment, threshold, gate, variant or holdout rule is
+cancelled by this amendment. Before final campaign approval, ticket 18 must
+state what product decision or failure each remaining work item addresses and
+what action its possible results could change. Greater algorithm complexity
+alone is not evidence of superiority. This amendment supersedes historical
+five-control references in older tickets and research reports.
+
+## Heard-return criterion amendment: 2026-11-30
+
+Kirill accepted the coverage-slot-derived heard-return guardrail defined in
+section 2 of `specs/automated-validation.md`. On matched snapshots, recency-cleared
+tracks with closed current-cycle claims must retain at least the flexible-slot
+share of weights-only prefix opportunity: r=(k-c)/k, using each configuration's
+feasible horizon and coverage target (defaults 20/30 and 45/70). Apply the paired
+uncertainty rule and retain subgroup and individual/censored return reporting.
+Eligibility cannot be removed merely because a claim was satisfied. This adds
+a criterion without replacing the existing gates or thresholds. Experiment
+scope and resource limits remain under review in 18; no execution is approved.
+
+## Snapshot staging amendment: 2026-11-30
+
+Kirill accepted a small snapshot comparison first, with ordinary-use longitudinal
+evidence accumulating gradually and possible future voluntary tester data.
+Ticket18's av/3 scoped profile defines the approved next contract; Kirill
+approved its exact scope/limits and closed18 on2026-11-30.
+M1 and the snapshot milestone do not require the full matrix, 30-setting runner,
+proxy implementation or full screening/holdout machinery. The old 15-minute
+full-matrix cost pilot is superseded as a starting proposal. The approved snapshot scope is12000 queues with60 aggregate active wall minutes,
+2GiB evidence, one worker,2GiB process-tree RSS and4GiB initial free space.
+
+All three validation gates, thresholds and requirements below remain necessary
+for a full validation claim. Deferred controlled long-history/parameter/control
+work must receive its own useful, costed execution scope; organic observations
+are not silently substituted for the original quantitative standard. Snapshot
+results are exploratory, not an untouched holdout or final baseline selection.
+
+## Original question
 
 Which baselines, synthetic simulations, real-session metrics, listening
 protocol, and pass/fail thresholds will provide sufficient evidence that the
@@ -43,8 +105,6 @@ failure in another, and an inconclusive result does not pass.
 Run identical paired seeds, histories, and listener-behavior traces against:
 
 - **Fresh uniform permutation**, the ordinary-shuffle control;
-- **Persistent uniform deck**, which isolates persistence and coverage from
-  recency weighting;
 - **Oldest-first order**, used only as a high-coverage, low-surprise diagnostic
   extreme rather than a baseline the candidate must beat on freshness;
 - **Weights-only permutation**, which tests probabilistic recency and preference
