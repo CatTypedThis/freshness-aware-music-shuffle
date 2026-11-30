@@ -52,7 +52,7 @@ kotlin {
 }
 
 tasks.withType<Test>().configureEach {
-    useJUnit4()
+    useJUnit()
     // The committed fixtures are found by walking up from the module directory.
     workingDir = project.projectDir
     testLogging {

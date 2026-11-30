@@ -13,10 +13,6 @@ plugins {
     kotlin("jvm") version "2.4.21"
 }
 
-repositories {
-    mavenCentral()
-}
-
 kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
@@ -38,7 +34,7 @@ dependencies {
 }
 
 tasks.withType<Test>().configureEach {
-    useJUnit4()
+    useJUnit()
     // The committed fixtures are found by walking up from the project directory.
     workingDir = rootProject.projectDir
     testLogging {

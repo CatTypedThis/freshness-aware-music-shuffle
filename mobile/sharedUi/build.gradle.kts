@@ -52,5 +52,5 @@ kotlin {
 }
 
 tasks.withType<Test>().configureEach {
-    useJUnit4()
+    useJUnit()
 }
