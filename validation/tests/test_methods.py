@@ -17,7 +17,7 @@ from pathlib import Path
 
 from validation import draws, listener, methods, scenarios
 
-FIXTURE_ROOT = Path(__file__).resolve().parent.parent / "fixtures" / "portable-v2"
+FIXTURE_ROOT = Path(__file__).resolve().parent.parent / "fixtures" / "portable-v3"
 DAY = 86_400_000
 NOW = 1_700_000_000_000
 

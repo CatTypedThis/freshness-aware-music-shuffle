@@ -106,3 +106,9 @@ See [the current project map](.scratch/freshness-aware-shuffle/map.md) and
 [the ticket review and confirmed decisions](.scratch/freshness-aware-shuffle/ticket-redesign-20261129.md).
 Tickets distinguish planning that needs user input, GLM execution and actual
 user listening. No Android app has been implemented yet.
+
+Ticket 12's [Android specification](specs/android-mvp.md) and
+[build contracts](specs/android-execution.md) passed independent review. Ticket 12
+is resolved; testing storage/size targets are approved. No Android build or device result exists yet.
+The handoff audit also records a focused saved-history routing repair needed in
+10 before the Android port. The full comparison campaign remains separate.

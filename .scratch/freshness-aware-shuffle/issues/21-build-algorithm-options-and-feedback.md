@@ -158,3 +158,24 @@ ask whether the song should show up less often. Kirill explicitly deferred it.
 A future scope review must decide trigger, interruption/frequency limits and
 explicit preference confirmation before implementation. Do not infer dislike or
 automatically alter preference. No new ticket was created.
+
+## Ticket 12 execution contract
+
+Use [android-mvp/1](../../../specs/android-mvp.md) sections 4-8 and
+[android-execution/1](../../../specs/android-execution.md) sections 3-7 for exact
+paths/interfaces/commands, feedback context, exploration/1 fixtures, scoped
+history application, independent export and 21-options-feedback.md handoff.
+Four normal modes and diagnostic oldest-first require native own-rule checks;
+the selected later comparator stays pending until selected and proven, without
+making the full M2 campaign a gate for the initial tracer. The deck requirement
+in older wording is superseded by approved 18.
+
+Kirill approved 12's testing storage targets and bounded ordinary diagnostic
+retention on 2026-11-30. Export/health UI must distinguish retained original
+listening facts from expired old-queue replay. A valid history-only package may
+verify its retained facts, but cannot claim full replay of removed detail.
+Explain the 30-day OR 128 MiB policy; monthly cable copies are optional and may
+miss earlier cap-triggered expiry. No file copy automatically acknowledges a
+submission. Feedback context/corrections and active dependencies survive cleanup.
+All scripted playback/export tests target isolated testbed epochs/stores, not
+the genuine app. Full physical/cable checks stay pending until observed.

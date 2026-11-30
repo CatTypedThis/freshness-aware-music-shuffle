@@ -11,6 +11,17 @@ Next step: finish approval of 18, then separately request 12
 
 ## Decision and authority
 
+**Testing storage amendment, 2026-11-30:** Kirill approved ticket 12's bounded
+ordinary diagnostic retention (30 days or 128 MiB, whichever is reached first),
+long-term essential source history and the proposed size targets. This supersedes
+D8/D9's preserve-all-unsent-detail/250 MB mobile soft budget for that diagnostic
+class only. Active dependencies, feedback and later study-protected evidence
+remain protected. No remote receipt is required for this approved expiry;
+manual file transfer still is not acknowledged contribution. See
+[android-mvp section 8](../../../specs/android-mvp.md#8-approved-testing-retention-and-engineering-budgets-r-resource)
+for the complete policy, evidence limits and size workload. Older wording below
+preserves decision history; the amendment controls current phone retention.
+
 Kirill chose a full daily offline player, fresh phone history, Android 13+,
 Kotlin Multiplatform shared core and Compose Multiplatform shared screens.
 Android remains his daily-use and primary testing platform. Deliver a working

@@ -58,3 +58,25 @@ trace to report storage growth and the effect of the approved retention policy.
 Verify continued offline shuffle, restart, coverage and saved-history application
 after compaction. A soft warning alone does not prove bounded storage. If a
 feature conflicts with lightweight operation, return the tradeoff to 12/Kirill.
+
+## Ticket 12 execution contract
+
+Use [android-mvp/1](../../../specs/android-mvp.md) and
+[android-execution/1](../../../specs/android-execution.md), especially sections
+3-7. The 20 milestone supplies exact files, commands, generated media variants,
+one-year workload, compaction failure/recovery checks and 20-daily-player.md
+handoff. All mobile commands are deliverables to implement before use.
+
+Kirill approved the testing resource/retention proposals in 12 on 2026-11-30.
+Use the precise section 8 policy: preserve essential source facts/reapplication
+inputs, current queue dependencies, feedback and study-protected ranges; ordinary
+inactive detail expires at 30 days or 128 MiB without requiring upload. Verify
+after-prune history application and unavailable old full replay. Size targets:
+APK <=50 MiB, installed program <=150 MiB, ordinary data <=256 MiB at the defined
+10k/one-year workload including <=64 MiB artwork. Essential facts still grow;
+do not claim an all-time hard cap. The existing memory/latency/battery targets
+remain. Profile before proposing a budget or feature change.
+
+Automated writes target testbed only; use generated media/isolated stores and
+canonical-path checks. Never reset/uninstall the genuine app or touch Windows
+history. Section 6 names every real-phone row; absent observations stay pending.

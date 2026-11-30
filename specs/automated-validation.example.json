@@ -10,7 +10,7 @@
     "tree_sha256": null,
     "spec_sha256": null,
     "input_index": null,
-    "listening_version": "listening/2",
+    "listening_version": "listening/3",
     "algorithm_version": "shuffle/2",
     "numeric_policy": "binary64-exposure-1e-9/2"
   },

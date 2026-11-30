@@ -448,6 +448,10 @@ def history_application():
     a += [{"op": "policy", "policy": policy(all_songs="full"), "apply_history": True,
            "at_ms": T0 - 4 * DAY}]
     a += [shuffle("ha-q5", "all", "candidate_b", T0 - 3 * DAY)]
+    for i, action in enumerate(a):
+        if action.get("apply_history"):
+            action["history_scope"] = {"routes": [["sleep", "all"]],
+                                       "start_seq": 0, "end_seq": i}
     return scenario("history-application", ["history_checkbox_off", "history_checkbox_on",
                                             "removes_earlier_import", "repeated_application",
                                             "original_time_recency", "stable_active_queue",
@@ -544,6 +548,60 @@ def medium_pool():
                     [("all", "all_songs", ids)], a, config=base_config())
 
 
+def scoped_history_epochs():
+    ts = tracks(6, duration=lambda i: 200)
+    ids = [t["track_id"] for t in ts]
+    def pol(s="full", w="full"):
+        return policy(overrides={("sleep", "all"): s, ("workout", "fav"): w})
+    a = full("sh-s0", ids[0], "sleep", 0, 200)
+    a += [{"op": "policy", "policy": pol("none")}]
+    a += full("sh-s1", ids[1], "sleep", DAY, 200)
+    a += full("sh-w0", ids[0], "workout", 2 * DAY, 200)
+    start = len(a)
+    a += full("sh-w1", ids[1], "workout", 3 * DAY, 200)
+    end = len(a)
+    a += [{"op": "policy", "policy": pol("none", "none")}]
+    a += full("sh-w2", ids[2], "workout", 4 * DAY, 200)
+    a += full("sh-direct", ids[3], "fav", 5 * DAY, 200)
+    a += partial("sh-credit", ids[4], "fav", 6 * DAY, 40)
+    a += [shuffle("sh-q", "fav", "candidate_b", 7 * DAY)]
+    def apply(p, routes, lo, hi):
+        return {"op": "policy", "policy": p, "apply_history": True,
+                "history_scope": {"routes": routes, "start_seq": lo, "end_seq": hi}}
+    remove = apply(pol("none", "none"), [["workout", "fav"]], start, end)
+    a += [remove, {"op": "reload"}, remove]
+    a += [apply(pol("partial", "none"), [["sleep", "all"]], 0, len(a))]
+    a += [apply(pol("partial", "full"), [["workout", "fav"]], start, end)]
+    a += [{"op": "reload"}]
+    return scenario("scoped-history-epochs", ["scoped_history", "mixed_policy_epochs",
+                    "unrelated_routes", "saved_range", "direct_listening", "repeated_application",
+                    "original_time_recency", "stable_active_queue", "save_reload_twice"], ts,
+                    [(p, "all_songs" if p == "all" else "playlist", ids)
+                     for p in ("all", "sleep", "workout", "fav")], a, pol=pol(), config=base_config())
+
+
+def scoped_history_credit():
+    ts = tracks(3, duration=lambda i: 160)
+    ids = [t["track_id"] for t in ts]
+    a = full("hc-w0", ids[0], "workout", 0, 160)
+    a += full("hc-w1", ids[1], "workout", DAY, 160)  # imported cycle rollover
+    a += partial("hc-f0", ids[0], "fav", 2 * DAY, 40)
+    a += partial("hc-s0", ids[2], "sleep", 3 * DAY, 40)
+    a += [{"op": "membership", "pool": "fav", "remove": [ids[0]]},
+          {"op": "membership", "pool": "sleep", "remove": [ids[2]]}]
+    apply = {"op": "policy", "policy": policy(), "apply_history": True,
+             "history_scope": {"routes": [["workout", "fav"]], "start_seq": 0, "end_seq": 4}}
+    a += [apply, {"op": "reload"}, apply,
+          {"op": "membership", "pool": "fav", "add": [ids[0]]},
+          {"op": "membership", "pool": "sleep", "add": [ids[2]]}]
+    a += partial("hc-f1", ids[0], "fav", 4 * DAY, 40)
+    return scenario("scoped-history-credit", ["scoped_history", "direct_credit",
+                    "tombstone_credit", "changed_cycle_credit", "repeated_application"], ts,
+                    [("workout", "playlist", ids[:2]), ("fav", "playlist", ids[:2]),
+                     ("sleep", "playlist", ids)], a,
+                    pol=policy(overrides={("workout", "fav"): "full"}), config=base_config())
+
+
 SCENARIOS = [
     connected_slice, methods_default, credit_boundaries, short_tracks, delivery_flags,
     cycles_and_membership, recency_hybrid, recency_time_only, recency_count_only,
@@ -551,5 +609,5 @@ SCENARIOS = [
     preferences, race_ties, routing_none, routing_partial, routing_full, routing_overrides,
     no_recursive_imports, history_application, claim_policy_source_only,
     guard_exhausted, queue_edits,
-    clocks_and_reloads, medium_pool,
+    clocks_and_reloads, medium_pool, scoped_history_epochs, scoped_history_credit,
 ]

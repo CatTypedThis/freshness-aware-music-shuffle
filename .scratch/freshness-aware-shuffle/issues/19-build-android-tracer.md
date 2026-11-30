@@ -4,8 +4,8 @@ Type: task
 Status: open
 Delivery lane: GLM execution
 User participation: Named phone check if remote device tools are unavailable; no study
-Readiness: blocked until approved 12 and passing 10.M1
-Blocked by: 12, 10.M1
+Readiness: 12 resolved; reviewed 10 scoped-history supplement passed; ready for first CheckOnly
+Blocked by: none for starting; environment/build/device evidence must be established during execution
 Produces: runnable Android build, verified export and first-device evidence
 Next step: 20
 
@@ -55,3 +55,28 @@ emulator. Do not take over foreground apps. If phone access is unavailable, mark
 physical acceptance pending and provide the short named check. An emulator is
 not proof of phone audio. Stop for a new permission/identity/product decision.
 Next: 20 after the connected slice passes.
+
+## Ticket 12 execution contract
+
+Use [android-mvp/1](../../../specs/android-mvp.md) and
+[android-execution/1 sections 1-5 and 7](../../../specs/android-execution.md).
+These specify mobile/core, mobile/sharedUi and mobile/androidApp, compatible
+tool pins, tool setup, named interfaces, fixture hashes, testbed application ID,
+exact build/export-verifier commands and 19-tracer.md handoff artifacts.
+All mobile paths/commands are required future deliverables, not existing tools.
+12 is resolved after contract review. The focused 10 supplement now passes at
+validation/runs/av3-m1-scoped-history/m1.json with independent-review.md.
+Consume listening/3 and all 28 portable-v3/1 fixtures via the updated execution
+contract. The historical M1 result remains preserved separately.
+Do not silently port the all_routes interpretation. No new full campaign gate.
+
+First integrated milestone and checks are execution section 5's 19 contract;
+R-CATALOG/R-QUEUE/R-PLAYER/R-HISTORY/R-SHUFFLE/R-DATA checks are section 6.
+Preserve existing work. Scripted tests use only org.kirill.freshshuffle.testapp
+and isolated temporary/testbed epochs/media, never genuine stores or port 8765.
+Link the actual APK/report, record observed versus pending phone checks, and
+obtain a separate request before starting 20.
+
+2026-11-30 prerequisite update: focused 10 repair/replay/review passed. Its
+correctness gate is cleared; no Android build, device check or M2 result is
+claimed. Next: separately request this connected tracer implementation.

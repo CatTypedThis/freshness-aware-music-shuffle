@@ -368,6 +368,16 @@ only over the explicitly recorded saved-history range. Keep future-only policy
 epochs outside that range. Build shadow destination state, verify its checksums,
 then atomically publish it with the operation record. Interruption keeps the
 previous complete projection; restart resumes or discards an unpublished build.
+The listening/3 portable-v3/1 action contract names `history_scope.routes` as
+source/destination pairs and `[start_seq, end_seq)` as saved source-fact action
+ordinals, bounded by the current operation cutoff. An omitted scope selects only
+effective old/new route changes over `[0, cutoff)`; explicit scope permits repeat
+application of unchanged settings. Source facts retain encounter policy/epoch;
+latest matching historical operations override only their selected route/range.
+The Android execution contract section 1 specifies validation and persistence.
+The av-manifest/3 schema accepts historical listening/2 and current listening/3
+identities; M1 execution requires the declared version to match the current
+engine. The current example declares listening/3.
 Use original qualification timestamps and deduplicate by original source-event
 ID plus destination, not by rebuild attempt. Never retroactively manufacture a
 different genuine source qualification from the new destination policy.

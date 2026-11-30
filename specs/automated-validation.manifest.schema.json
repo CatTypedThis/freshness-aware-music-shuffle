@@ -104,7 +104,7 @@
           ]
         },
         "listening_version": {
-          "const": "listening/2"
+          "enum": ["listening/2", "listening/3"]
         },
         "algorithm_version": {
           "const": "shuffle/2"

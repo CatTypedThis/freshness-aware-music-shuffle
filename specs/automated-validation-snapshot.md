@@ -224,7 +224,7 @@ holdout, proxy selection or full campaign commands are in the active interface.
 
 Paths remain `validation/{runner,manifest,methods,listener,metrics,inference,
 replay,store}.py`, tests under `validation/tests/`, fixtures under
-`validation/fixtures/portable-v2/`, results beneath `validation/runs/<run-id>/`.
+`validation/fixtures/portable-v3/`, results beneath `validation/runs/<run-id>/`.
 Runtime stores are isolated beneath each run's `synthetic/` directory. Resolve
 paths and reject traversal, symlink/junction escapes, genuine data directories,
 live endpoints and server startup, including aliases to `prototype/data`.

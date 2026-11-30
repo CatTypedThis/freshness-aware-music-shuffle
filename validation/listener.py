@@ -1,4 +1,4 @@
-"""listening/2: countable playback, exposure, qualification and routing.
+"""listening/3: countable playback, exposure, qualification and routing.
 
 Implements consolidated spec section 3 as pure state transitions over a
 logical UTC millisecond clock. Nothing here reads a system clock, a file or a
@@ -28,7 +28,7 @@ import hashlib
 import json
 from dataclasses import dataclass, field
 
-LISTENING_VERSION = "listening/2"
+LISTENING_VERSION = "listening/3"
 NUMERIC_POLICY = "binary64-exposure-1e-9/2"
 EXPOSURE_TOLERANCE_SECONDS = 1e-9
 
@@ -426,13 +426,18 @@ class World:
             enc.reached_exposure = True
         if enc.reached_exposure:
             # The whole encounter is credited once at the boundary, then per increment.
-            dt.credit += enc.countable_seconds - enc.credit_given
+            increment = enc.countable_seconds - enc.credit_given
+            dt.credit += increment
+            self._journal({"kind": "credit", "encounter_id": enc.encounter_id,
+                           "track_id": enc.track_id, "pool": enc.source_pool,
+                           "ms": now, "seconds": increment})
             enc.credit_given = enc.countable_seconds
         if not enc.meaningful_fired and enc.reached_exposure and not pool.is_listened(enc.track_id):
             enc.meaningful_fired = True
             enc.meaningful_ms = now
             self._journal({"kind": "meaningful", "encounter_id": enc.encounter_id,
-                           "track_id": enc.track_id, "pool": enc.source_pool, "ms": now})
+                           "track_id": enc.track_id, "pool": enc.source_pool, "ms": now,
+                           "policy": copy.deepcopy(enc.policy), "policy_epoch": enc.policy_epoch})
             self._source_meaningful(enc.track_id, enc.source_pool, now,
                                     self._live_resolver(enc.policy), out, enc.partial_dests)
         if reaches_threshold(dt.credit, listened_threshold(duration)):
@@ -440,7 +445,8 @@ class World:
             enc.qualified_ms = now
             self._journal({"kind": "qualified", "encounter_id": enc.encounter_id,
                            "track_id": enc.track_id, "pool": enc.source_pool, "ms": now,
-                           "how": "threshold"})
+                           "how": "threshold", "policy": copy.deepcopy(enc.policy),
+                           "policy_epoch": enc.policy_epoch})
             self._source_qualified(enc.track_id, enc.source_pool, now,
                                    self._live_resolver(enc.policy), out, "threshold",
                                    enc.partial_dests)
@@ -516,7 +522,8 @@ class World:
             enc.qualified_ms = self.clock_ms
             self._journal({"kind": "qualified", "encounter_id": enc.encounter_id,
                            "track_id": enc.track_id, "pool": enc.source_pool,
-                           "ms": self.clock_ms, "how": "natural_end"})
+                           "ms": self.clock_ms, "how": "natural_end",
+                           "policy": copy.deepcopy(enc.policy), "policy_epoch": enc.policy_epoch})
             self._source_qualified(enc.track_id, enc.source_pool, self.clock_ms,
                                    self._live_resolver(enc.policy), out, "natural_end",
                                    enc.partial_dests)
@@ -630,7 +637,14 @@ class World:
                 and not self.encounter.ended:
             # the open encounter's fired effects are journalled at its end
             raise ContractError("saved history cannot be applied during an open encounter")
-        shadow = self._shadow(self.seq, policy) if a.get("apply_history", False) else None
+        application = None
+        if a.get("apply_history", False):
+            scope = self._history_scope(a.get("history_scope"), policy)
+            application = {"kind": "history_applied", "cutoff": self.seq,
+                           "scope": scope, "policy": copy.deepcopy(policy)}
+        elif "history_scope" in a:
+            raise ContractError("history_scope requires apply_history")
+        shadow = self._shadow(application) if application is not None else None
         self.policy = policy
         self.policy_epoch += 1
         self._journal({"kind": "policy", "policy": copy.deepcopy(policy),
@@ -639,31 +653,56 @@ class World:
         if shadow is not None:
             # built in full above; this one assignment publishes it
             self.pools = shadow
-            self._journal({"kind": "history_applied", "cutoff": self.seq})
-            out.append({"type": "history_applied", "cutoff": self.seq, "scope": "all_routes",
-                        "shadow_sha256": digest({p: pool.to_dict() for p, pool in shadow.items()})})
+            checksum = digest({p: pool.to_dict() for p, pool in shadow.items()})
+            self._journal({**application, "shadow_sha256": checksum})
+            out.append({"type": "history_applied", "cutoff": self.seq,
+                        "scope": application["scope"], "shadow_sha256": checksum})
         return out
 
-    def _shadow(self, cutoff: int, policy: dict) -> dict[str, Pool]:
-        """Reproject unchanged source facts for all routes under the chosen policy.
+    def _history_scope(self, supplied: dict | None, policy: dict) -> dict:
+        if supplied is None:
+            # Ordinary setting edits select only routes whose effective mode changed.
+            routes = [[s, d] for s in sorted(self.pools) for d in sorted(self.pools)
+                      if s != d and resolve_route(self.policy, self.pools[s], self.pools[d])
+                      != resolve_route(policy, self.pools[s], self.pools[d])]
+            supplied = {"routes": routes, "start_seq": 0, "end_seq": self.seq}
+        if not isinstance(supplied, dict) or set(supplied) != {"routes", "start_seq", "end_seq"}:
+            raise ContractError("history scope needs routes and a half-open action sequence range")
+        start, end = supplied["start_seq"], supplied["end_seq"]
+        if type(start) is not int or type(end) is not int or not 0 <= start <= end <= self.seq:
+            raise ContractError("history range must be saved action ordinals")
+        routes = supplied["routes"]
+        if not isinstance(routes, list) or any(
+                not isinstance(r, list) or len(r) != 2 or
+                any(not isinstance(p, str) or p not in self.pools for p in r) or r[0] == r[1]
+                for r in routes):
+            raise ContractError("history routes must name distinct existing source/destination pools")
+        return {"routes": [list(r) for r in sorted({tuple(r) for r in routes})],
+                "start_seq": start, "end_seq": end}
 
-        Facts up to the cutoff use the replacement policy; later facts keep the
-        policy recorded for them. The shadow world is built from original facts
-        in their original order, so repeating the operation cannot double-count
-        listening. Nothing here touches the live state.
-        """
-        world = World(list(self.tracks.values()), self.initial_pools, policy,
+    def _shadow(self, application: dict) -> dict[str, Pool]:
+        """Replay immutable source facts with chronological, scoped route overlays."""
+        world = World(list(self.tracks.values()), self.initial_pools, self.policy,
                       self.claim_policy)
-        resolver = lambda source, dest: resolve_route(
-            policy, world.pools[source], world.pools[dest])
+        applications = [f for f in self.facts if f["kind"] == "history_applied"] + [application]
         out: list[dict] = []
         seen: dict[str, set] = {}  # destinations already given a partial effect
         for fact in self.facts:
-            if fact["seq"] >= cutoff:
+            if fact["seq"] >= application["cutoff"]:
                 break
             world.seq = fact["seq"]  # claims keep their original opening ordinal
+            def resolver(source, dest):
+                policy = fact["policy"]
+                for applied in applications:
+                    scope = applied["scope"]
+                    if scope["start_seq"] <= fact["seq"] < scope["end_seq"] \
+                            and [source, dest] in scope["routes"]:
+                        policy = applied["policy"]
+                return resolve_route(policy, world.pools[source], world.pools[dest])
             if fact["kind"] == "membership":
                 world._apply_membership(fact["pool"], fact["add"], fact["remove"], out)
+            elif fact["kind"] == "credit":
+                world.pools[fact["pool"]].tracks[fact["track_id"]].credit += fact["seconds"]
             elif fact["kind"] == "meaningful":
                 touched = seen.setdefault(fact["encounter_id"], set())
                 world._source_meaningful(fact["track_id"], fact["pool"], fact["ms"],
@@ -672,16 +711,10 @@ class World:
                 touched = seen.setdefault(fact["encounter_id"], set())
                 world._source_qualified(fact["track_id"], fact["pool"], fact["ms"],
                                         resolver, out, fact["how"], touched)
-        for pool_id, pool in world.pools.items():
-            # Coverage credit is a pool's own delivered audio, never an imported
-            # effect, so direct listening keeps it: but only on a claim that is
-            # open now and that the reprojection left open in the same cycle.
-            live = self.pools[pool_id]
-            for track_id, dt in pool.tracks.items():
-                if track_id in live.tracks and track_id in live.claims \
-                        and track_id in pool.claims and pool.claims[track_id].status == "open" \
-                        and live.claims[track_id].status == "open" and pool.cycle == live.cycle:
-                    dt.credit = live.tracks[track_id].credit
+        destinations = {d for _, d in application["scope"]["routes"]}
+        for pool_id in world.pools:
+            if pool_id not in destinations:
+                world.pools[pool_id] = copy.deepcopy(self.pools[pool_id])
         return world.pools
 
 

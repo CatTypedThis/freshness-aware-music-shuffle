@@ -32,7 +32,7 @@ class FixtureTests(unittest.TestCase):
 
     def test_every_fixture_replays_and_matches_its_hash_index(self):
         ids = self.ids()
-        self.assertEqual(len(ids), 26)
+        self.assertEqual(len(ids), 28)
         index = load(FIXTURE_ROOT, "index.json")["fixtures"]
         self.assertEqual(sorted(index), ids)
         for fid in ids:
@@ -56,10 +56,10 @@ class FixtureTests(unittest.TestCase):
             inp = load(FIXTURE_ROOT / fid, "input.json")
             self.assertEqual(inp["tolerances"], {"time_seconds": 1e-9, "exposure_seconds": 1e-9,
                                                  "weight_absolute": 1e-12})
-            self.assertEqual(inp["listening_version"], "listening/2")
+            self.assertEqual(inp["listening_version"], "listening/3")
             self.assertEqual(inp["algorithm_version"], "shuffle/2")
             self.assertEqual(inp["numeric_policy"], "binary64-exposure-1e-9/2")
-            self.assertEqual(inp["fixture_version"], "portable-v2/1")
+            self.assertEqual(inp["fixture_version"], "portable-v3/1")
 
     def test_recorded_draws_are_binary64_hex_strings(self):
         for fid in self.ids():
@@ -71,6 +71,20 @@ class FixtureTests(unittest.TestCase):
                         self.assertTrue(v.startswith("0x1.") or v.startswith("0x0."), (fid, v))
                 for value in unit["race_keys"].values():
                     self.assertTrue(all(v.startswith("0x") for v in value.values()))
+
+    def test_unknown_or_missing_contract_versions_are_unsupported(self):
+        inp = load(FIXTURE_ROOT / "scoped-history-epochs", "input.json")
+        for key in ("fixture_version", "listening_version", "algorithm_version",
+                    "numeric_policy", "draws_version"):
+            for value in (None, "unsupported/999"):
+                bad = {**inp, key: value}
+                with self.assertRaises(replay.ReplayError):
+                    replay.Reducer(bad)
+
+    def test_historical_v2_fixtures_remain_replayable(self):
+        historical = replay.replay_all(FIXTURE_ROOT.parent / "portable-v2")
+        self.assertEqual(len(historical["fixtures"]), 26)
+        self.assertTrue(historical["ok"])
 
     def test_committed_fixtures_are_exactly_what_the_engine_produces_now(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -199,6 +213,38 @@ class FixtureContentTests(unittest.TestCase):
         for index, position in ((9, 0), (11, 1), (13, 2)):
             self.assertEqual(actions[index]["track_id"], queue[position]["track_id"])
             self.assertEqual(actions[index]["queue_entry_id"], queue[position]["entry_id"])
+
+    def test_scoped_history_preserves_epochs_direct_effects_and_queue(self):
+        fx = self.fx["scoped-history-epochs"]
+        states = fx["expected.json"]["states"]
+        edits = [i for i, a in enumerate(fx["actions.json"]) if a.get("apply_history")]
+        first, repeat, unrelated, enable = edits
+        before = states[first - 1]
+        for i in (first, repeat):
+            self.assertEqual(states[i]["pools"]["all"], before["pools"]["all"])
+            fav = states[i]["pools"]["fav"]
+            self.assertEqual(fav["counter"], 2)  # pre-range import plus direct listen
+            self.assertIsNone(fav["tracks"]["t0001"]["last_listen_ms"])
+            self.assertIsNone(fav["tracks"]["t0002"]["last_listen_ms"])
+            self.assertEqual(fav["tracks"]["t0003"]["last_listen_ms"], 5 * DAY + 200000)
+            self.assertEqual(fav["tracks"]["t0004"]["credit"], 40)
+        self.assertEqual(states[unrelated]["pools"]["fav"], states[repeat]["pools"]["fav"])
+        final = states[enable]["pools"]["fav"]
+        self.assertEqual(final["counter"], 3)
+        self.assertEqual(final["tracks"]["t0001"]["last_listen_ms"], 3 * DAY + 200000)
+        self.assertIsNone(final["tracks"]["t0002"]["last_listen_ms"])
+        for state in states[first:]:
+            self.assertEqual(state["queues"], before["queues"])
+
+    def test_scoped_credit_survives_tombstones_and_changed_cycles(self):
+        states = self.fx["scoped-history-credit"]["expected.json"]["states"]
+        self.assertEqual(states[5]["pools"]["fav"]["cycle"], 2)
+        for i in (10, 12):  # apply and repeat after reload
+            self.assertEqual(states[i]["pools"]["fav"]["cycle"], 1)
+            self.assertEqual(states[i]["pools"]["fav"]["tracks"]["t0000"]["credit"], 40)
+            self.assertEqual(states[i]["pools"]["sleep"]["tracks"]["t0002"]["credit"], 40)
+        self.assertEqual(states[-1]["pools"]["fav"]["tracks"]["t0000"]["last_listen_ms"],
+                         4 * DAY + 40000)
 
     def test_partial_and_brief_listening_leave_the_claim_open(self):
         # 45s is a meaningful exposure; 12s is nothing; neither closes a claim

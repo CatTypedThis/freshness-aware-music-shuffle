@@ -607,7 +607,7 @@ class HistoryApplicationTests(unittest.TestCase):
         self.w.apply({"op": "policy", "policy": self.pol("none"), "at_ms": self.t0 + 2 * DAY})
         full(self.w, "h2", "t2", self.t0 + 3 * DAY, 200, pool="sleep")
         events = self.w.apply({"op": "policy", "policy": self.pol("full"),
-                               "apply_history": True, "at_ms": self.t0 + 4 * DAY})
+                               "apply_history": True, "history_scope": {"routes": [["sleep", "all"]], "start_seq": 0, "end_seq": self.w.seq}, "at_ms": self.t0 + 4 * DAY})
         self.assertEqual(types(events), ["policy_set", "history_applied"])
         self.assertEqual(self.pool_view()[0], ["closed", "open", "closed", "open"])
         self.assertEqual(self.pool_view()[1], 2)
@@ -617,7 +617,7 @@ class HistoryApplicationTests(unittest.TestCase):
 
     def test_checked_change_can_remove_earlier_imported_influence(self):
         events = self.w.apply({"op": "policy", "policy": self.pol("none"),
-                               "apply_history": True, "at_ms": self.t0 + 2 * DAY})
+                               "apply_history": True, "history_scope": {"routes": [["sleep", "all"]], "start_seq": 0, "end_seq": self.w.seq}, "at_ms": self.t0 + 2 * DAY})
         self.assertEqual(self.pool_view(), (["open"] * 4, 0, [None] * 4))
         # direct listening and the source facts are untouched
         self.assertEqual(claim(self.w, "t0", "sleep"), "closed")
@@ -626,7 +626,7 @@ class HistoryApplicationTests(unittest.TestCase):
 
     def test_repeated_application_lands_on_the_same_projection(self):
         apply = lambda at: self.w.apply({"op": "policy", "policy": self.pol("none"),
-                                         "apply_history": True, "at_ms": at})
+                                         "apply_history": True, "history_scope": {"routes": [["sleep", "all"]], "start_seq": 0, "end_seq": self.w.seq}, "at_ms": at})
         apply(self.t0 + 2 * DAY)
         once = listener.digest(self.w.pools["all"].to_dict())
         full(self.w, "h2", "t3", self.t0 + 3 * DAY, 200, pool="sleep")
@@ -637,7 +637,7 @@ class HistoryApplicationTests(unittest.TestCase):
         self.assertEqual(once, twice)  # a repeat, and a later none-route fact, change nothing
 
     def test_history_application_never_rewrites_source_qualification(self):
-        self.w.apply({"op": "policy", "policy": self.pol("none"), "apply_history": True,
+        self.w.apply({"op": "policy", "policy": self.pol("none"), "apply_history": True, "history_scope": {"routes": [["sleep", "all"]], "start_seq": 0, "end_seq": self.w.seq},
                       "at_ms": self.t0 + 2 * DAY})
         self.assertEqual(self.w.pools["sleep"].tracks["t0"].last_listen_ms, self.t0 + 200_000)
         self.assertEqual(claim(self.w, "t0", "sleep"), "closed")
@@ -649,7 +649,7 @@ class HistoryApplicationTests(unittest.TestCase):
                      {"unit_id": "u", "order": ["t0", "t1", "t2", "t3"], "digest": "d",
                       "method": "candidate_b"})
         before = listener.canonical(self.w.state_view()["queues"])
-        self.w.apply({"op": "policy", "policy": self.pol("full"), "apply_history": True,
+        self.w.apply({"op": "policy", "policy": self.pol("full"), "apply_history": True, "history_scope": {"routes": [["sleep", "all"]], "start_seq": 0, "end_seq": self.w.seq},
                       "at_ms": self.t0 + 3 * DAY})
         self.assertEqual(listener.canonical(self.w.state_view()["queues"]), before)
         self.w.apply({"op": "reload", "at_ms": self.t0 + 3 * DAY + 1})
@@ -663,13 +663,13 @@ class HistoryApplicationTests(unittest.TestCase):
                       "at_ms": self.t0 + 3 * DAY + 40_000})
         before = listener.digest(self.w.state_view()["pools"])
         with self.assertRaises(ContractError):
-            self.w.apply({"op": "policy", "policy": self.pol("none"), "apply_history": True,
+            self.w.apply({"op": "policy", "policy": self.pol("none"), "apply_history": True, "history_scope": {"routes": [["sleep", "all"]], "start_seq": 0, "end_seq": self.w.seq},
                           "at_ms": self.t0 + 3 * DAY + 40_000})
         self.assertEqual(listener.digest(self.w.state_view()["pools"]), before)
         self.assertEqual(self.w.policy_epoch, 0)                   # nothing was applied at all
         self.w.apply({"op": "end", "encounter_id": "o", "reason": "skipped",
                       "at_ms": self.t0 + 3 * DAY + 40_000})
-        self.w.apply({"op": "policy", "policy": self.pol("none"), "apply_history": True,
+        self.w.apply({"op": "policy", "policy": self.pol("none"), "apply_history": True, "history_scope": {"routes": [["sleep", "all"]], "start_seq": 0, "end_seq": self.w.seq},
                       "at_ms": self.t0 + 4 * DAY})                   # after the end: allowed
         self.assertEqual(self.w.policy_epoch, 1)
 
@@ -684,7 +684,7 @@ class HistoryApplicationTests(unittest.TestCase):
                       "natural_end": True, "final_position_seconds": 200.0, "at_ms": at + 200_000})
         self.assertEqual(self.w.pools["all"].tracks["t2"].last_listen_ms, at + 100_000)
         before = listener.digest(self.w.state_view()["pools"])
-        self.w.apply({"op": "policy", "policy": self.pol("full"), "apply_history": True,
+        self.w.apply({"op": "policy", "policy": self.pol("full"), "apply_history": True, "history_scope": {"routes": [["sleep", "all"]], "start_seq": 0, "end_seq": self.w.seq},
                       "at_ms": at + DAY})                           # same policy, saved history
         self.assertEqual(listener.digest(self.w.state_view()["pools"]), before)
 

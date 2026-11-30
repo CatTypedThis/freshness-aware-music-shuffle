@@ -4,10 +4,10 @@ Type: task
 Status: open
 Delivery lane: GLM execution
 User participation: No listening; return consequential deviations to approved 18
-Readiness: M1 passed and reviewed on 2026-11-30 (uncommitted); M2 requires a separate request and the controls' own-rule checks
+Readiness: historical M1 and reviewed scoped-history supplement pass; 19 correctness gate cleared; M2 requires a separate request
 Blocked by: none for M1; 09/15/16/17/18 resolved
 Produces: M1 correctness/replay result, portable fixtures, exploratory snapshot report
-Next step: 19 once 12 is approved; M2 on a separate request; later quantitative scope by explicit amendment
+Next step: 19 on a separate implementation request; M2 on a separate request; later quantitative scope by explicit amendment
 
 ## Active inputs and limits
 
@@ -41,7 +41,7 @@ replay must not simply call the production transition function. Failures block
 M1; preserve minimal reproducers and version repairs. Changes to settled product
 rules return to planning. Genuine-store migration is not authorized.
 
-Portable outputs under `validation/fixtures/portable-v2/` include exact inputs,
+Portable outputs under `validation/fixtures/portable-v3/` include exact inputs,
 portable draws, operations, numeric tolerances, full expected orders/state and
 hash index. A Python seed alone is insufficient. Result:
 `validation/runs/<run-id>/m1.json`, with assertion/replay/isolation/regression
@@ -69,7 +69,7 @@ Old-v1 generation/encoding projection is roughly 26 minutes, compressed queue
 records around 670 MiB; remaining costs are unmeasured, not promised completion.
 
 Use `validation/{runner,manifest,methods,listener,metrics,inference,replay,store}.py`,
-`validation/tests/`, `validation/fixtures/portable-v2/` and
+`validation/tests/`, `validation/fixtures/portable-v3/` and
 `validation/runs/<run-id>/synthetic/`. Implement the exact validate/m1/snapshot/
 resume/replay/report interfaces in scoped section 6. Validate is read-only;
 other actions require approved scope and an implementation/execution request.
@@ -134,3 +134,68 @@ Nothing is committed; the work sits uncommitted on `main` over `ef14c05`.
 
 Decision for Kirill: whether to commit this as a checkpoint. Suggested next:
 12, then 19 can start from this engine.
+
+## Ticket 12 handoff audit: scoped-history supplement pending
+
+Current source is committed at the ticket-12 baseline 020ef40; the uncommitted
+notes above describe the historical M1 run, not today's worktree. The saved M1
+pass/review remains historical evidence. During 12 source inspection, a gap was
+found against approved specs/automated-validation.md section 3: World._shadow
+rebuilds all old routes under the current policy, so applying saved history to
+one route can rewrite an unrelated route's earlier future-only effects.
+
+No engine change is authorized by the ticket-12 specification task. A separate
+focused request in 10 must repair scoped route/range replay, add a mixed-policy
+unrelated-route fixture and independently review the result before 19 ports that
+behavior. See [execution contract section 1](../../../specs/android-execution.md#1-baseline-decisions-and-known-prerequisites)
+for the exact reproducer/expected invariants and supplemental result contract.
+Preserve original source qualification facts/times, unrelated/direct effects,
+outside-range policy epochs, active queue order and idempotency. Keep old M1
+evidence; version any changed portable interface and publish the supplement.
+M2/full quantitative work remains a separate request, not a new Android gate.
+
+## Scoped-history supplemental M1 result (2026-11-30)
+
+The focused repair requested after ticket 12 is complete. Ticket 10 remains open.
+M2, full quantitative work, Android implementation and genuine-data migration
+were not performed. Preserve the historical M1 result/review above unchanged.
+
+- Result: `validation/runs/av3-m1-scoped-history/m1.json`, contract_status `pass`.
+  171 contract tests, 1205 applicable test/action checks, zero failures;
+  28 portable-v3/1 fixtures, fresh-process independent replay exit 0.
+- listening/3 checked policy operations record canonical source/destination pairs
+  and half-open saved source-fact action range [start_seq, end_seq), bounded by
+  cutoff. Omitted scope selects only effective route changes; explicit scope
+  permits unchanged-setting reapplication. Source facts retain encounter policy,
+  epoch and original times; scoped overlays replay in original order. Unselected
+  destination pools remain byte-identical. Ordered direct-credit increments
+  preserve tombstones and changed cycles; imports reset credit chronologically.
+  Existing queue order/hashes remain unchanged, including across reload/repeat.
+- Portable scoped-history-epochs and scoped-history-credit cover the Sleep to
+  All Songs / Workout to Favourites reproducer, enable/disable, explicit exceptions,
+  mixed future-only epochs, bounded range, direct effects/credit, reload and repeat.
+  The initial three hand tests failed before repair for the expected causes.
+- Independent Standards/Spec review passed. Spec found two additional blockers:
+  removed-member tombstone credit and later direct credit after an imported cycle
+  was removed. Both were fixed, regression-covered and independently rechecked.
+  Final totals: Standards 0 blocking/0 advisory; Spec 0 blocking. Record:
+  `validation/runs/av3-m1-scoped-history/independent-review.md`.
+- Final isolation: zero core socket events, genuine-store opens or prototype
+  imports. Seven prototype suites passed from a temporary source-only copy with
+  generated WAVs; genuine store size/mtime stayed unchanged. A superseded initial
+  legacy regression run read genuine-store fingerprints without writes; the
+  isolation gap and correction are disclosed in the independent review record.
+- Historical validation/runs/av3-m1 and all 26 portable-v2 fixtures are preserved;
+  the independent legacy reader still replays them. The new index/interface lives
+  in validation/fixtures/portable-v3. Missing/unknown fixture versions are refused.
+  Historical listening/2 manifests validate but cannot execute listening/3.
+  Android handoff contracts now consume the new supplement and fixture version.
+- Source SHA256 `e968dfd76368eb439243a51d7cd135ad45238d95ce99e03e1e4303ec6a739d00`;
+  spec SHA256 `85c36ac4299134d5e174a6699437076ab6841da6fc6c4c56374145943754590c`. Runtime evidence is git-ignored.
+  Quantitative/listening both not_run, validated false. No commit or push.
+
+**19 correctness prerequisite: cleared.** Ticket 12 is resolved and the focused
+M1 supplement passes its independent review/replay gate. Next: separately request
+19's connected Android tracer, beginning with CheckOnly/environment proof and the
+28-fixture handoff. Android tools/build/device checks remain unperformed here;
+M2/full comparisons are not a prerequisite. Ticket 10 stays open for deferred scope.

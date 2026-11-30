@@ -222,6 +222,20 @@ class CommandTests(unittest.TestCase):
             self.assertEqual(code, 2, command)
             self.assertEqual(json.loads(out)["status"], "unsupported_until_m2")
 
+    def test_historical_manifest_validates_but_cannot_execute_current_engine(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "validation" / "runs") as tmp:
+            historical = json.loads((ROOT / EXAMPLE).read_text(encoding="utf-8"))
+            historical["source"]["listening_version"] = "listening/2"
+            path = Path(tmp) / "historical.json"
+            path.write_text(json.dumps(historical), encoding="utf-8")
+            relative = path.relative_to(ROOT).as_posix()
+            code, out = self.run_cmd("validate", "--manifest", relative)
+            self.assertEqual(code, 0, out)
+            code, out = self.run_cmd("m1", "--manifest", relative, "--run-id", "legacy-refused", "--execute")
+            self.assertEqual(code, 1, out)
+            self.assertIn("does not match the executing engine", out)
+            self.assertFalse((ROOT / "validation/runs/legacy-refused").exists())
+
     def test_replay_command_reports_one_fixture(self):
         code, out = self.run_cmd("replay", "--fixture",
                                  "validation/fixtures/portable-v2/race-ties")

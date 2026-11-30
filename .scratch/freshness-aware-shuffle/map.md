@@ -2,7 +2,7 @@
 
 Label: wayfinder:map
 Updated: 2026-11-30
-Current stage: 10.M1 passed and reviewed on 2026-11-30 (uncommitted); 12 ready; 19 waits on approved 12
+Current stage: 12 resolved; reviewed 10 scoped-history supplement passed; 19 ready for first CheckOnly
 
 ## Destination
 
@@ -57,9 +57,9 @@ without first telling Kirill. Suggest the next step when closing a ticket.
 | Ticket | Work | Lane | Readiness / prerequisite |
 | --- | --- | --- | --- |
 | [18](issues/18-plan-automated-validation.md) | Exact experiments and evidence measures | Planning: user participation | Resolved: [scoped contract approved](../../specs/automated-validation-snapshot.md),2026-11-30 |
-| [12](issues/12-write-mvp-spec-and-plan.md) | Review phone resource/retention policy; compile mobile spec and GLM briefs | Planning: user participation, then GLM execution | 11/18 resolved; ready for resource/retention review and spec preparation |
-| [10](issues/10-run-real-library-validation.md) | Automated correctness and quantitative comparisons | GLM execution | M1 passed 2026-11-30; M2 waits for a separate request and the controls' own-rule checks |
-| [19](issues/19-build-android-tracer.md) | First connected Android slice | GLM execution | Approved 12; 10.M1 has passed |
+| [12](issues/12-write-mvp-spec-and-plan.md) | Phone spec and build briefs | Planning: user participation, then GLM execution | Resolved: approved decisions compiled; independent review passed |
+| [10](issues/10-run-real-library-validation.md) | Automated correctness and quantitative comparisons | GLM execution | Historical M1 and scoped-history supplement pass; 19 correctness gate cleared; M2 separate |
+| [19](issues/19-build-android-tracer.md) | First connected Android slice | GLM execution | 12 resolved; reviewed 10 supplement passed; environment/build/device checks during implementation |
 | [20](issues/20-build-everyday-android-player.md) | Useful offline daily player | GLM execution | 19 |
 | [21](issues/21-build-algorithm-options-and-feedback.md) | Mode options, optional feedback, evidence page | GLM execution | 20 and approved 12 |
 | [22](issues/22-plan-phone-listening-study.md) | Choose a meaningful, non-intrusive formal study process | Planning: user participation | Review usable 20/21 first |
@@ -71,7 +71,8 @@ without first telling Kirill. Suggest the next step when closing a ticket.
 | [26](issues/26-build-private-test-data-contribution.md) | Direct private contribution for testers | GLM execution | Provider/rollout in 11; approved 12; exports from 21 |
 
 11 and18 are resolved. On separate requests,12 prepares mobile build contracts
-and10.M1 checks shared correctness/replay. Once 10.M1 passes, 19-21 can
+and10.M1 checks shared correctness/replay. Once the approved contract and the
+focused scoped-history supplement to the historical 10.M1 pass are ready, 19-21 can
 build the app while the remaining campaign is a separate workstream. No automatic
 parallel agent delegation is implied. Full quantitative results are needed for
 formal launch in 28. Ticket numbers identify work; they are not execution order.
@@ -205,3 +206,38 @@ Closure update,2026-11-30: Kirill approved and closed18. Its exact scoped M1/
 snapshot contract and stop limits are accepted. Suggested next:10.M1;12 can
 prepare the phone specification. Actual passing M1 still gates19. No execution
 started and no new ticket was added.
+
+## Ticket 12 specification checkpoint: 2026-11-30
+
+Kirill approved the testing size targets and ordinary diagnostic retention:
+30 days OR 128 MiB, preserving essential source facts/reapplication inputs,
+active queue dependencies, feedback and protected study evidence. This supersedes
+the earlier mobile 250 MB soft budget/unlimited unsent-detail rule; no upload
+is needed to control ordinary diagnostics. Essential facts still grow and the
+one-year data target is not a forever hard cap. Monthly cable copies are optional;
+copied exports are not automatically acknowledged contribution or proven backup.
+
+Review drafts: [Android product specification](../../specs/android-mvp.md) and
+[build contracts](../../specs/android-execution.md). 19-21 have exact planned
+paths/interfaces/commands/checks; 26's provider-specific execution stays deferred.
+No app, iOS build, upload or new ticket was created. Hardware checks stay pending.
+
+12 found an uncovered scoped saved-history mismatch in the committed M1 engine.
+The historical pass remains recorded, but a focused repair/fixture/review in 10
+must preserve unrelated routes and past future-only policy epochs before 19
+ports the behavior. This is not a demand to run M2/the full campaign. Next: review
+12's execution contract and separately request the focused 10 repair.
+
+Closure: 12 is resolved after required user choices and independent Standards/
+Spec review passed. The specification and execution contract above are reviewed
+deliverables, not pending drafts. A Windows task-array command defect was fixed
+and independently rechecked. No app was built. Next: a separate request for the
+focused ticket-10 repair, then 19. No further product/storage choice or new ticket
+is required for that repair.
+
+2026-11-30 focused repair completion: 10 scoped-history supplement passes with
+171 tests, 28 portable-v3/1 fixtures, fresh independent replay, isolated regression
+and zero blocking Standards/Spec findings. The 19 correctness prerequisite is
+cleared. Historical M1 evidence stays preserved; 10 remains open for deferred
+M2/full scope. Next: separately request 19, beginning with CheckOnly. No Android
+implementation or quantitative/listening validation is claimed.

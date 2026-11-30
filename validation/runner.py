@@ -4,7 +4,7 @@ Commands, from the repository root:
 
     python -m validation.runner validate --manifest specs/automated-validation.example.json
     python -m validation.runner m1 --manifest <manifest> --run-id <id> --execute
-    python -m validation.runner replay --fixture validation/fixtures/portable-v2/<id>
+    python -m validation.runner replay --fixture validation/fixtures/portable-v3/<id>
 
 ``validate`` is read-only. ``m1`` produces the portable fixtures, runs the
 contract tests, replays every fixture in a fresh process, proves isolation and
@@ -19,10 +19,13 @@ import datetime as dt
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import unittest
+import wave
 from pathlib import Path
 
 from . import draws
@@ -33,11 +36,11 @@ from . import scenarios
 from . import store
 
 ROOT = store.repo_root()
-FIXTURE_ROOT = ROOT / "validation" / "fixtures" / "portable-v2"
+FIXTURE_ROOT = ROOT / "validation" / "fixtures" / "portable-v3"
 TEST_DIR = ROOT / "validation" / "tests"
 ALLOCATION_VERSION = "av-snapshot-seeds/1"
 DRAW_ROOT = "av3-m1-fixtures"
-FIXTURE_VERSION = "portable-v2/1"
+FIXTURE_VERSION = "portable-v3/1"
 M1_SCHEMA = "av3-m1/1"
 TOLERANCES = {"time_seconds": 1e-9, "exposure_seconds": 1e-9, "weight_absolute": 1e-12}
 LANES = ("candidate_a", "candidate_b")
@@ -267,17 +270,36 @@ def run_regression() -> dict:
     before = _live_journal_stat()
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", MUSIC_SHUFFLE_TEST_PROCESS="1")
     results = {}
-    for suite in REGRESSION_SUITES:
-        started = time.perf_counter()
-        try:
-            proc = subprocess.run([sys.executable, "-B", suite], cwd=str(ROOT / "prototype"),
-                                  env=env, capture_output=True, text=True, timeout=1800)
-            results[suite] = {"exit_code": proc.returncode, "seconds": round(time.perf_counter() - started, 1),
-                              "tail": (proc.stdout + proc.stderr)[-600:]}
-        except subprocess.TimeoutExpired:
-            results[suite] = {"exit_code": None, "seconds": 1800, "tail": "timed out"}
+    # Some historical suites fingerprint their adjacent data directory. Give
+    # them a source-only copy so even those reads cannot reach genuine stores.
+    with tempfile.TemporaryDirectory(prefix="shuffle-regression-") as tmp:
+        isolated = Path(tmp) / "prototype"
+        media = Path(tmp) / "synthetic-media"
+        media.mkdir()
+        for i in range(12):
+            with wave.open(str(media / f"track-{i:02d}.wav"), "wb") as audio:
+                audio.setparams((1, 1, 1000, 0, "NONE", "not compressed"))
+                audio.writeframes(bytes([128 + i]) * 200000)
+        env["MUSIC_LIBRARY_ROOT"] = str(media)
+        for source_dir in (ROOT / "prototype", ROOT / "prototype" / "app",
+                           ROOT / "prototype" / "app" / "static"):
+            dest = isolated / source_dir.relative_to(ROOT / "prototype")
+            dest.mkdir(parents=True, exist_ok=True)
+            for source in source_dir.iterdir():
+                if source.is_file() and (source.suffix == ".py" or source_dir.name == "static"):
+                    shutil.copyfile(source, dest / source.name)
+        for suite in REGRESSION_SUITES:
+            started = time.perf_counter()
+            try:
+                proc = subprocess.run([sys.executable, "-B", suite], cwd=str(isolated),
+                                      env=env, capture_output=True, text=True, timeout=1800)
+                results[suite] = {"exit_code": proc.returncode, "seconds": round(time.perf_counter() - started, 1),
+                                  "tail": (proc.stdout + proc.stderr)[-600:]}
+            except subprocess.TimeoutExpired:
+                results[suite] = {"exit_code": None, "seconds": 1800, "tail": "timed out"}
     after = _live_journal_stat()
-    return {"suites": results, "live_journal_before": before, "live_journal_after": after,
+    return {"suites": results, "source_only_copy": True, "synthetic_media": True,
+            "live_journal_before": before, "live_journal_after": after,
             "live_journal_unchanged": before == after,
             "passed": all(r["exit_code"] == 0 for r in results.values()) and before == after}
 
@@ -307,6 +329,8 @@ def cmd_m1(args) -> int:
     manifest, errors = manifest_mod.load(ROOT, args.manifest)
     if errors:
         raise RunnerError("manifest does not validate: " + "; ".join(errors[:5]))
+    if manifest["source"]["listening_version"] != listener.LISTENING_VERSION:
+        raise RunnerError("manifest listening version does not match the executing engine")
     approved, why = manifest_mod.approval_record_resolved(ROOT, manifest["approval"]["record"])
     if not approved:
         raise RunnerError(f"m1 is not authorized: {why}")
@@ -366,7 +390,7 @@ def cmd_m1(args) -> int:
                    "numeric_policy": listener.NUMERIC_POLICY,
                    "manifest_sha256": hashlib.sha256(listener.canonical(resolved).encode()).hexdigest()},
         "manifest_valid": True, "approval_record": why,
-        "fixtures": {"root": "validation/fixtures/portable-v2", "count": len(fixture_index),
+        "fixtures": {"root": "validation/fixtures/portable-v3", "count": len(fixture_index),
                      "hash_index": {k: v["manifest_sha256"] for k, v in fixture_index.items()},
                      "tags": tags},
         "assertions": {"applicable": tests["tests"] + replayed_actions,

@@ -36,8 +36,10 @@ or use missing credentials as permission to choose another destination.
   before acknowledging. Retry idempotently after interruption/timeouts.
 - Never upload automatically or block audio on network/provider failure. Do not
   ship privileged server credentials in the APK.
-- Apply 13's 250 MB soft budget and acknowledged-only compaction. Never delete
-  unsent data or state needed for history, coverage, preferences and active queue.
+- Apply the approved 12 retention policy: ordinary inactive diagnostic detail may
+  expire at 30 days or 128 MiB without receipt. Preserve essential source facts,
+  coverage/preferences, feedback, active dependencies and protected study evidence.
+  Do not mark expired ranges sent or hide missing prerequisite replay detail.
 - Check offline, consent/cancel, empty send, repeat send, duplicate/bad/partial
   receipt, retry and export/replay after compaction.
 
@@ -54,3 +56,14 @@ verified-receipt compaction with manual export, offline solo use, essential
 listening facts and missing replay detail. Do not treat optional contribution as
 a prerequisite for controlling phone storage. No provider or upload is approved
 by this note.
+
+## Ticket 12 deferred execution boundary
+
+Use [android-mvp/1](../../../specs/android-mvp.md) sections 7-8 and
+[android-execution/1](../../../specs/android-execution.md) sections 3 and 5's 26
+contract. Named future files: core ports/ContributionTransport.kt and Android
+transfer/{ContributionClient,ReceiptStore}.kt. The manifest/receipt/idempotency/
+retry/failure contracts are concrete; provider-specific config and commands
+remain intentionally blocked until 11 chooses a free private path and rollout.
+Amend this brief then; do not pretend it is ready for provider implementation.
+No new provider, credentials, upload or test destination was created in 12.

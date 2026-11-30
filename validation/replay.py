@@ -11,7 +11,7 @@ contract failure in one of the two.
 
 Usage, in a fresh process:
 
-    python -m validation.replay --fixture validation/fixtures/portable-v2/<id>
+    python -m validation.replay --fixture validation/fixtures/portable-v3/<id>
     python -m validation.replay --all
 
 Only the standard library is used and nothing outside the fixture directory is
@@ -35,7 +35,7 @@ FLAGS = ("paused", "seeked", "buffering", "muted")
 # Digests of the producer's own serialization are not part of the contract.
 UNCOMPARED_KEYS = ("sha256", "shadow_sha256")
 
-FIXTURE_ROOT = Path(__file__).resolve().parent / "fixtures" / "portable-v2"
+FIXTURE_ROOT = Path(__file__).resolve().parent / "fixtures" / "portable-v3"
 
 
 class ReplayError(Exception):
@@ -102,6 +102,15 @@ class Reducer:
     """Rebuilds a world from a fixture, keeping its own record of source facts."""
 
     def __init__(self, fx_input: dict):
+        version = fx_input.get("fixture_version")
+        if version not in ("portable-v2/1", "portable-v3/1"):
+            raise ReplayError("unsupported fixture version")
+        self.legacy_history = version == "portable-v2/1"
+        required = {"listening_version": "listening/2" if self.legacy_history else "listening/3",
+                    "algorithm_version": "shuffle/2", "numeric_policy": "binary64-exposure-1e-9/2",
+                    "draws_version": "recorded-integers-and-binary64-keys/1"}
+        if any(fx_input.get(k) != v for k, v in required.items()):
+            raise ReplayError("unsupported fixture contract versions")
         self.claim_policy = fx_input.get("claim_policy", "full_authorized_only")
         self.meta = {t: dict(m) for t, m in fx_input["tracks"].items()}
         self.decl = fx_input["pools"]
@@ -243,17 +252,19 @@ class Reducer:
         if e["countable_seconds"] >= 30.0 - TOL:
             e["reached_exposure"] = True
         if e["reached_exposure"]:
-            P["credit"][t] += e["countable_seconds"] - e["credit_given"]
+            increment = e["countable_seconds"] - e["credit_given"]
+            P["credit"][t] += increment
+            self.record.append(("credit", self.seq, pid, t, increment))
             e["credit_given"] = e["countable_seconds"]
         if e["reached_exposure"] and not e["meaningful_fired"] and P["claims"][t] == "open":
             e["meaningful_fired"] = True
             e["meaningful_ms"] = now
-            self.record.append(("meaningful", self.seq, e["encounter_id"], t, pid, now))
+            self.record.append(("meaningful", self.seq, e["encounter_id"], t, pid, now, e["policy"]))
             self._meaningful(t, pid, now, self._route_for(e["policy"]), out, e["partial_dests"])
         if P["credit"][t] >= _threshold(duration) - TOL:
             e["qualified"] = True
             e["qualified_ms"] = now
-            self.record.append(("qualified", self.seq, e["encounter_id"], t, pid, now, "threshold"))
+            self.record.append(("qualified", self.seq, e["encounter_id"], t, pid, now, "threshold", e["policy"]))
             self._qualified(t, pid, now, self._route_for(e["policy"]), out, "threshold",
                             e["partial_dests"])
 
@@ -300,7 +311,7 @@ class Reducer:
                 e["qualified"] = True
                 e["qualified_ms"] = self.clock
                 self.record.append(("qualified", self.seq, e["encounter_id"], e["track_id"],
-                                    e["source_pool"], self.clock, "natural_end"))
+                                    e["source_pool"], self.clock, "natural_end", e["policy"]))
                 self._qualified(e["track_id"], e["source_pool"], self.clock,
                                 self._route_for(e["policy"]), out, "natural_end",
                                 e["partial_dests"])
@@ -358,17 +369,20 @@ class Reducer:
                         "preference": a["preference"]})
         elif op == "policy":
             shadow = None
+            replacement = self._normalize(a["policy"])
             if a.get("apply_history", False):
                 if self.enc is not None and not self.enc["ended"]:
                     raise ReplayError("saved history applied during an open encounter")
-                shadow = self._reproject(self.seq, self._normalize(a["policy"]))
+                scope = self._selection(a.get("history_scope"), replacement)
+                shadow = self._reproject(self.seq, replacement, scope)
             self.policy = self._normalize(a["policy"])
             self.epoch += 1
             out.append({"type": "policy_set", "epoch": self.epoch})
             if shadow is not None:
                 self.pools = shadow
-                self.record.append(("history", self.seq, self.seq))
-                out.append({"type": "history_applied", "cutoff": self.seq, "scope": "all_routes"})
+                self.record.append(("history", self.seq, scope, replacement))
+                out.append({"type": "history_applied", "cutoff": self.seq,
+                            "scope": "all_routes" if self.legacy_history else scope})
         elif op == "reload":
             # a JSON round trip of the derived state, not a rebuild from the record
             before = _canon(self.pools) + _canon(self.queues)
@@ -381,13 +395,32 @@ class Reducer:
         self.seq += 1
         return out
 
-    def _reproject(self, cutoff: int, policy: dict) -> dict:
-        """Saved-history application: rebuild every route from original facts.
+    def _selection(self, supplied, replacement):
+        pairs = [[s, d] for s in sorted(self.pools) for d in sorted(self.pools) if s != d
+                 and (self.legacy_history or _route(self.policy, s, d, self.pools)
+                      != _route(replacement, s, d, self.pools))]
+        scope = supplied if supplied is not None else {
+            "routes": pairs, "start_seq": 0, "end_seq": self.seq}
+        if not isinstance(scope, dict) or set(scope) != {"routes", "start_seq", "end_seq"}:
+            raise ReplayError("invalid history scope")
+        lo, hi = scope["start_seq"], scope["end_seq"]
+        if type(lo) is not int or type(hi) is not int or not 0 <= lo <= hi <= self.seq:
+            raise ReplayError("invalid saved range")
+        if not isinstance(scope["routes"], list) or any(
+                not isinstance(r, list) or len(r) != 2 or r[0] == r[1] or
+                any(not isinstance(p, str) or p not in self.pools for p in r)
+                for r in scope["routes"]):
+            raise ReplayError("invalid history route")
+        return {"routes": [list(r) for r in sorted(set(map(tuple, scope["routes"])))],
+                "start_seq": lo, "end_seq": hi}
 
-        Facts before the cutoff are routed by the replacement policy. The
-        rebuild starts from the declared pools and the unchanged source facts,
-        so a repeated application lands on the same projection.
+    def _reproject(self, cutoff: int, policy: dict, scope: dict) -> dict:
+        """Replay facts in order, selecting the latest matching route/range edit.
+
+        The v2 fixture reader retains its historical all-routes interpretation.
         """
+        applications = [(r[2], r[3]) for r in self.record if r[0] == "history"]
+        applications.append((scope, policy))
         live_pools, live_seq, live_ordinal = self.pools, self.seq, self.ordinal
         self.pools, self.seq, self.ordinal = self._fresh_pools(), 0, 0
         touched: dict = {}  # per encounter: destinations already given a partial effect
@@ -400,15 +433,29 @@ class Reducer:
             if fact[0] == "member":
                 self._remove(fact[2], fact[4], [])
                 self._add(fact[2], fact[3], [])
+            elif fact[0] == "credit" and not self.legacy_history:
+                self.pools[fact[2]]["credit"][fact[3]] += fact[4]
             elif fact[0] in ("meaningful", "qualified"):
                 _, _, encounter, t, pid, at, *how = fact
                 seen = touched.setdefault(encounter, [])
+                def route(s, d):
+                    selected = policy if self.legacy_history else fact[-1]
+                    if not self.legacy_history:
+                        for selection, replacement in applications:
+                            if [s, d] in selection["routes"] and \
+                                    selection["start_seq"] <= fact[1] < selection["end_seq"]:
+                                selected = replacement
+                    return _route(selected, s, d, self.pools)
                 if fact[0] == "meaningful":
-                    self._meaningful(t, pid, at, self._route_for(policy), [], seen)
+                    self._meaningful(t, pid, at, route, [], seen)
                 else:
-                    self._qualified(t, pid, at, self._route_for(policy), [], how[0], seen)
+                    self._qualified(t, pid, at, route, [], how[0], seen)
         pools = self.pools
         for pid, P in pools.items():
+            if not self.legacy_history:
+                if pid not in {r[1] for r in scope["routes"]}:
+                    pools[pid] = json.loads(_canon(live_pools[pid]))
+                continue
             # a pool's own delivered credit is direct listening, kept only on a
             # claim open now that the reprojection left open in the same cycle
             live = live_pools[pid]

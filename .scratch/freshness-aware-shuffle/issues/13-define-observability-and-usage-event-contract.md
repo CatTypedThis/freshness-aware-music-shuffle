@@ -1,5 +1,17 @@
 # Define the Observability and Usage-Event Contract
 
+**Mobile testing amendment, 2026-11-30 (approved by Kirill in 12):**
+[android-mvp section 8](../../../specs/android-mvp.md#8-approved-testing-retention-and-engineering-budgets-r-resource)
+supersedes this record's no-unsent-deletion/250 MB soft-budget mobile rule for
+ordinary inactive queue/checkpoint/decision detail. Expire after 30 days or at
+128 MiB, oldest complete inactive bundles first, without requiring upload.
+Keep essential original source/history-reapplication facts and input operations,
+current queue dependencies, feedback/corrections and study-protected evidence.
+Record compaction ranges/checksums and unavailable old-queue replay honestly.
+Windows retention is unchanged. Manual export/cable copy still is not receipt;
+future study/contribution policies require their named review. Historical text
+below does not override this scoped amendment.
+
 Delivery lane: Planning: user participation
 Readiness: complete; historical work, no action requested
 User participation: No action requested; historical planning is complete

@@ -1,0 +1,63 @@
+{
+  "version": "ticket12-representation-probe/1",
+  "synthetic_only": true,
+  "scope": "cold synthetic v2 queue and proposed compact facts; not a phone benchmark",
+  "assumptions": {
+    "hours_per_day": 2,
+    "track_seconds": 180,
+    "encounters_per_day": 40,
+    "checkpoint_seconds": 15,
+    "days_per_year": 365
+  },
+  "queues": [
+    {
+      "tracks": 2429,
+      "input": {
+        "json_bytes": 411341,
+        "zlib6_bytes": 9908
+      },
+      "output": {
+        "json_bytes": 961326,
+        "zlib6_bytes": 57693
+      },
+      "tape": {
+        "json_bytes": 464433,
+        "zlib6_bytes": 141895
+      },
+      "input_output_tape": {
+        "json_bytes": 1837104,
+        "zlib6_bytes": 212314
+      }
+    },
+    {
+      "tracks": 10000,
+      "input": {
+        "json_bytes": 1703411,
+        "zlib6_bytes": 42335
+      },
+      "output": {
+        "json_bytes": 3957883,
+        "zlib6_bytes": 230802
+      },
+      "tape": {
+        "json_bytes": 1916649,
+        "zlib6_bytes": 582225
+      },
+      "input_output_tape": {
+        "json_bytes": 7577947,
+        "zlib6_bytes": 856916
+      }
+    }
+  ],
+  "year": {
+    "fact_count": 14600,
+    "checkpoint_count": 175200,
+    "facts_jsonl_bytes": 12899889,
+    "facts_zlib6_bytes": 2015394,
+    "checkpoints_jsonl_bytes": 64638819,
+    "checkpoints_zlib6_bytes": 11096790,
+    "sqlite_facts_only_bytes_after_vacuum": 15798272,
+    "sqlite_total_bytes": 106950656
+  },
+  "script_sha256": "4e38c37895500e8316c795138c13846663a892feed2cbbcf25e233d4d7d5635e"
+}
