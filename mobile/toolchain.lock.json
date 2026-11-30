@@ -1,0 +1,102 @@
+{
+  "lock_version": "toolchain-lock/1",
+  "locked_on": "2026-11-30",
+  "owner": "ticket 19 (android-execution/1 section 2)",
+  "notes": [
+    "Exact archives bootstrap.ps1 may download, each verified by SHA-256 before use.",
+    "An artifact without a trusted vendor checksum must stop setup; do not guess one.",
+    "sdkmanager installs the SDK packages and verifies each archive against Google's repository index; repository_sha1 is the value read from that index when this lock was written."
+  ],
+  "jdk": {
+    "name": "Eclipse Temurin 21.0.13.1+2, Windows x64 HotSpot",
+    "file": "OpenJDK21U-jdk_x64_windows_hotspot_21.0.13.1_2.zip",
+    "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk_x64_windows_hotspot_21.0.13.1_2.zip",
+    "release_page": "https://github.com/adoptium/temurin21-binaries/releases/tag/jdk-21.0.13.1%2B2",
+    "sha256": "bbebea1469996b276683c9299c227b294f85c847039c82633218186a4ad4fbf2",
+    "sha256_source": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk_x64_windows_hotspot_21.0.13.1_2.zip.sha256.txt",
+    "version_string": "21.0.13.1",
+    "directory": "jdk-21.0.13.1_2",
+    "license": "GPL-2.0 with Classpath-Exception"
+  },
+  "gradle": {
+    "version": "9.5.0",
+    "distribution": "bin",
+    "url": "https://services.gradle.org/distributions/gradle-9.5.0-bin.zip",
+    "sha256": "553c78f50dafcd54d65b9a444649057857469edf836431389695608536d6b746",
+    "sha256_source": "https://services.gradle.org/distributions/gradle-9.5.0-bin.zip.sha256",
+    "wrapper_jar_sha256": "497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7",
+    "wrapper_jar_sha256_source": "https://services.gradle.org/distributions/gradle-9.5.0-wrapper.jar.sha256",
+    "directory": "gradle-9.5.0",
+    "license": "Apache-2.0"
+  },
+  "android_sdk": {
+    "license": {
+      "id": "android-sdk-license",
+      "title": "Android Software Development Kit License Agreement",
+      "url": "https://developer.android.com/studio/terms",
+      "acceptance": "User decision only. bootstrap.ps1 never accepts it on its own; -AcceptAndroidSdkLicense is the operator's attestation that the user already accepted these terms."
+    },
+    "command_line_tools": {
+      "package": "cmdline-tools;22.0",
+      "file": "commandlinetools-win-15859902_latest.zip",
+      "url": "https://dl.google.com/android/repository/commandlinetools-win-15859902_latest.zip",
+      "bytes": 155655386,
+      "sha256": "90ae805d20434428bffcb699c290860f19bb5f66a67e6b330067e3de801fb04a",
+      "sha256_source": "https://developer.android.com/studio (Command line tools only, Windows row), read 2026-11-30",
+      "repository_sha1": "b9862337a13e2809a5159dc3a08d058091bd59f6",
+      "install_directory": "cmdline-tools/latest",
+      "license": "Android Software Development Kit License Agreement (user acceptance required before download)"
+    },
+    "repository_index": {
+      "url": "https://dl.google.com/android/repository/repository2-3.xml",
+      "sha256_observed_2026-11-30": "ae1b7f98379c17f2f78fc60bca3013a861a6528f4ca4fe33447e1563c5c1164a",
+      "note": "Google replaces this index as packages change, so its hash is an observation, not a pin. Package revisions and archive checksums below are the pinned values."
+    },
+    "packages": [
+      {
+        "id": "platform-tools",
+        "revision": "37.0.3",
+        "archive": "platform-tools_r37.0.3-win.zip",
+        "bytes": 8188601,
+        "repository_sha1": "7fea85bc18d0480bc81d3603952d666f49496e5a"
+      },
+      {
+        "id": "platforms;android-37.0",
+        "revision": "2",
+        "archive": "platform-37.0_r02.zip",
+        "bytes": 67281901,
+        "repository_sha1": "ed8ebf7f8822a4de5686d427f237d2fa30ff7410",
+        "contract_deviation": "android-execution/1 section 2 names platforms;android-37. Google publishes API 37 only as android-37.0, android-37.1 and android-37.2; android-37.0 is the Android 17 base platform that AGP 9.3 lists as its maximum API level."
+      },
+      {
+        "id": "build-tools;36.0.0",
+        "revision": "36.0.0",
+        "archive": "build-tools_r36_windows.zip",
+        "bytes": 58699878,
+        "repository_sha1": "f16ccffd34de8790dede813a6c7d8e2c11a27b50"
+      }
+    ],
+    "optional_packages": [
+      {
+        "id": "emulator",
+        "revision": "37.4.2",
+        "archive": "emulator-windows_x64-16982698.zip",
+        "url": "https://dl.google.com/android/repository/emulator-windows_x64-16982698.zip",
+        "bytes": 451667809,
+        "repository_sha1": "7c3653178d1c61e073b2c245ece357eda7dd4a03",
+        "directory": "emulator",
+        "purpose": "Headless emulator for the integrated tracer when no phone is attached. An emulator is not proof of phone audio. Installed only by bootstrap.ps1 -Prepare -WithEmulator, after the same license gate."
+      },
+      {
+        "id": "system-images;android-37.0;default;x86_64",
+        "revision": "6",
+        "archive": "x86_64-37.0_r06.zip",
+        "url": "https://dl.google.com/android/repository/x86_64-37.0_r06.zip",
+        "bytes": 907680404,
+        "repository_sha1": "8842a57a6b146423debb46c1496a9c0986aa1b9e",
+        "directory": "system-images/android-37.0/default/x86_64",
+        "purpose": "The Android 17 AOSP image the headless emulator boots. Same license and gate as the emulator."
+      }
+    ]
+  }
+}

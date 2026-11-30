@@ -105,10 +105,16 @@ provisional until all validation gates pass.
 See [the current project map](.scratch/freshness-aware-shuffle/map.md) and
 [the ticket review and confirmed decisions](.scratch/freshness-aware-shuffle/ticket-redesign-20261129.md).
 Tickets distinguish planning that needs user input, GLM execution and actual
-user listening. No Android app has been implemented yet.
+user listening. No Android build or device result exists yet.
 
 Ticket 12's [Android specification](specs/android-mvp.md) and
 [build contracts](specs/android-execution.md) passed independent review. Ticket 12
-is resolved; testing storage/size targets are approved. No Android build or device result exists yet.
-The handoff audit also records a focused saved-history routing repair needed in
-10 before the Android port. The full comparison campaign remains separate.
+is resolved; testing storage/size targets are approved. The focused saved-history
+repair in ticket 10 passed with its independent review.
+
+Ticket 19, the first Android slice, is in progress under [`mobile/`](mobile/).
+Its toolchain scripts, an independent export verifier and a first port of the
+shared rules to Kotlin exist; none of the Kotlin has been compiled yet. Its
+status and pending steps are in the ticket's Execution record and in
+[the checkpoint handoff](handoffs/20261130-182600-ticket-19-android-tracer-checkpoint.md).
+The full comparison campaign remains separate.
