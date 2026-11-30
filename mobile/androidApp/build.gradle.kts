@@ -17,8 +17,10 @@ plugins {
 
 /**
  * The identity of the shared core's sources: every Kotlin file under
- * commonMain, hashed in sorted path order. It is recorded in every queue
- * bundle, so a retained queue always names the implementation that made it.
+ * commonMain, hashed in sorted path order. Text is hashed with LF line
+ * endings, so the identity of a source file does not change with a device's
+ * checkout settings. It is recorded in every queue bundle, so a retained queue
+ * always names the implementation that made it.
  */
 fun coreSourceSha256(): String {
     val root = rootProject.file("core/src/commonMain/kotlin")
@@ -28,9 +30,10 @@ fun coreSourceSha256(): String {
         .map { it.relativeTo(root).invariantSeparatorsPath to it.readBytes() }
         .sortedBy { it.first }
         .forEach { (path, bytes) ->
+            val text = bytes.toString(Charsets.UTF_8).replace("\r\n", "\n")
             digest.update(path.toByteArray())
             digest.update(0)
-            digest.update(bytes)
+            digest.update(text.toByteArray(Charsets.UTF_8))
             digest.update(0)
         }
     return digest.digest().joinToString("") { "%02x".format(it) }

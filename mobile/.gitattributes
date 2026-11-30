@@ -1,4 +1,10 @@
-# The wrapper script must keep LF line endings to run on macOS and Linux; the
-# wrapper jar is binary.
+# Line endings that must not depend on a checkout's autocrlf setting.
+# The wrapper script has to stay LF to run on macOS and Linux; the wrapper jar
+# is binary. Batch files need CRLF for cmd.exe's label handling. The core's
+# sources are hashed into every queue bundle as the implementation identity,
+# so they are LF everywhere and that identity does not change with the device.
 gradlew text eol=lf
 gradle/wrapper/gradle-wrapper.jar binary
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+core/src/** text eol=lf

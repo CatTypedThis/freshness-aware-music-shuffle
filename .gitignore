@@ -17,5 +17,22 @@ venv/
 .DS_Store
 Thumbs.db
 
-# Automated validation runtime evidence (ticket 10): isolated synthetic stores and run records.
-validation/runs/
+# Automated validation run evidence (ticket 10). Each run's small result,
+# review and index files are committed, with its round results, its baseline
+# record, and the pins and attributable patches of its review targets, so a
+# passing run can be checked from any clone. The frozen source copies inside
+# the review targets and the runtime stores are ignored: the final target of a
+# run is reproducible from Git, and the earlier rounds from their pins and
+# patches. (Amended 2026-11-30 during ticket 19; the ticket 19 record holds
+# the decision until the build contract is next revised.)
+validation/runs/**
+!validation/runs/*/
+!validation/runs/*/*.json
+!validation/runs/*/*.md
+!validation/runs/*/baseline/
+!validation/runs/*/baseline/**
+!validation/runs/*/round[0-9]*/
+!validation/runs/*/round[0-9]*/**
+!validation/runs/*/review-target*/
+!validation/runs/*/review-target*/index.json
+!validation/runs/*/review-target*/attributable.patch

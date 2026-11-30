@@ -3,13 +3,22 @@
     python mobile/tools/inspect_m1.py --result validation/runs/av3-m1-scoped-history/m1.json \
         --fixtures validation/fixtures/portable-v3 --require-scoped-history
 
-Read-only. Nothing is run, regenerated or edited: the saved run artifacts are
-ignored by Git, so they are either present as recorded or they are a named
-missing prerequisite. The tool checks that the saved result passed, that the
-committed fixtures are still exactly the ones it hashed, that its recorded
-source and spec identities still describe this working tree, and that an
-independent review is on record. With --require-scoped-history it also requires
-the supplemental scoped saved-history cases and their review.
+Read-only. Nothing is run, regenerated or edited. A run's result, review and
+index files are committed; its frozen review copies are not. Whatever is
+missing is a named missing prerequisite (exit 2), never a regenerated result
+and never an old JSON edited to match a new source hash.
+
+The tool checks that the saved result passed, that the committed fixtures are
+still exactly the ones it hashed, that its recorded source and spec identities
+still describe this working tree, and that an independent review is on record.
+With --require-scoped-history it also requires the supplemental scoped
+saved-history cases and their review.
+
+Line endings: the saved identities were computed over the working-tree bytes
+of the machine that ran M1, and Git converts line endings on checkout. The
+current-tree comparison therefore accepts a file whose content equals the
+recorded bytes in any one of three forms: as checked out, with LF, with CRLF.
+A real change to a file alters all three, so drift is still detected.
 
 Exit codes: 0 every check passed, 1 a named check failed, 2 a named
 prerequisite is missing.
@@ -55,6 +64,33 @@ def sha256_file(path: Path) -> str:
 
 def load(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def matches_modulo_line_endings(recorded: str, path: Path) -> bool:
+    """Whether the file's bytes equal the recorded hash in any line-ending form."""
+    data = path.read_bytes()
+    lf = data.replace(b"\r\n", b"\n")
+    digests = {hashlib.sha256(data).hexdigest(), hashlib.sha256(lf).hexdigest(),
+               hashlib.sha256(lf.replace(b"\n", b"\r\n")).hexdigest()}
+    return recorded in digests
+
+
+def current_tree_drift(recorded_files: dict) -> list[str]:
+    """How the effective source on disk departs from the recorded identity.
+
+    Paths come from the same definition the run used (manifest.source_files),
+    so a file added to or removed from that set is drift too.
+    """
+    drift = []
+    current = set(manifest_mod.source_files(ROOT))
+    for path in sorted(set(recorded_files) | current):
+        if path not in current:
+            drift.append(f"{path}: no longer part of the effective source")
+        elif path not in recorded_files:
+            drift.append(f"{path}: added to the effective source after the run")
+        elif not matches_modulo_line_endings(recorded_files[path], ROOT / path):
+            drift.append(f"{path}: changed since the run")
+    return drift
 
 
 def inspect(result_path: Path, fixtures_arg: str, require_scoped: bool) -> dict:
@@ -148,7 +184,7 @@ def inspect(result_path: Path, fixtures_arg: str, require_scoped: bool) -> dict:
             problems.append(f"{fixture_id}/manifest.json lists other files")
     (passed if not problems else failed)("fixtures.match_hash_index", problems or None)
 
-    # Recorded identities agree with each other and still describe this tree.
+    # Recorded identities agree with each other.
     input_index = load(artifacts["input_index.json"])
     resolved = load(artifacts["manifest.resolved.json"])
     source = m1.get("source", {})
@@ -157,17 +193,12 @@ def inspect(result_path: Path, fixtures_arg: str, require_scoped: bool) -> dict:
         identity_problems.append("input_index.json does not carry the identities m1.json records")
     if hashlib.sha256(canonical(resolved)).hexdigest() != source.get("manifest_sha256"):
         identity_problems.append("manifest.resolved.json does not hash to the manifest digest m1.json records")
+    if hashlib.sha256(canonical(input_index.get("files", {}))).hexdigest() != source.get("tree_sha256"):
+        identity_problems.append("the recorded file index does not hash to the recorded tree identity")
     (passed if not identity_problems else failed)("identities.recorded_agree", identity_problems or None)
 
-    current = manifest_mod.identity(ROOT)
-    drift = []
-    if current["spec_sha256"] != source.get("spec_sha256"):
-        drift.append("the active specs changed since the run")
-    if current["tree_sha256"] != source.get("tree_sha256"):
-        recorded_files = input_index.get("files", {})
-        for path in sorted(set(recorded_files) | set(current["files"])):
-            if recorded_files.get(path) != current["files"].get(path):
-                drift.append(f"{path}: {'removed' if path not in current['files'] else 'changed or added'}")
+    # ... and still describe this working tree, modulo line endings.
+    drift = current_tree_drift(input_index.get("files", {}))
     (passed if not drift else failed)("identities.describe_current_tree", drift or None)
 
     if require_scoped:

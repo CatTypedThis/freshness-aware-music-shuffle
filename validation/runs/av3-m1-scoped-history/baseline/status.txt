@@ -1,0 +1,14 @@
+ M .scratch/freshness-aware-shuffle/issues/10-run-real-library-validation.md
+ M .scratch/freshness-aware-shuffle/issues/11-decide-mobile-mvp-design.md
+ M .scratch/freshness-aware-shuffle/issues/12-write-mvp-spec-and-plan.md
+ M .scratch/freshness-aware-shuffle/issues/13-define-observability-and-usage-event-contract.md
+ M .scratch/freshness-aware-shuffle/issues/19-build-android-tracer.md
+ M .scratch/freshness-aware-shuffle/issues/20-build-everyday-android-player.md
+ M .scratch/freshness-aware-shuffle/issues/21-build-algorithm-options-and-feedback.md
+ M .scratch/freshness-aware-shuffle/issues/26-build-private-test-data-contribution.md
+ M .scratch/freshness-aware-shuffle/map.md
+ M README.md
+?? .scratch/freshness-aware-shuffle/estimates/12-storage-probe-20261130.json
+?? .scratch/freshness-aware-shuffle/estimates/12-storage-probe.py
+?? specs/android-execution.md
+?? specs/android-mvp.md

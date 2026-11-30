@@ -179,4 +179,36 @@ Pending, in order:
 Local-only evidence, ignored by Git and needed again to resume:
 mobile/.local (JDK, Gradle, wrapper cache, dependency cache, encoder wheel),
 mobile/build/reports (CheckOnly, Prepare, inspect, replay and test logs),
-mobile/build/test-media, and validation/runs for inspect_m1.py.
+and mobile/build/test-media.
+
+### 2026-11-30, same day: run evidence committed so the ticket can move devices
+
+The user approved committing the saved M1 run records, to finish ticket 19 on
+another device:
+- Committed from validation/runs, 44 files and 640 KB, for both av3-m1 and
+  av3-m1-scoped-history: the result, review and index files; the scoped run's
+  baseline record and round1 and round2 results; and the pin list and
+  attributable patch of each review target.
+- Still ignored: the frozen source copies inside the review targets (33 MB)
+  and the runtime stores. The final review target is reproducible from commit
+  2321fdc (all 157 pinned files match); the superseded rounds 1 and 2 can be
+  rebuilt from their pins and patches. Nothing in tickets 19 to 21 reads the
+  frozen copies.
+- Found on the way: the saved identities were computed over one machine's
+  working-tree bytes with mixed line endings (37 files LF, 10 CRLF), so the
+  byte-exact inspect_m1.py failed in a fresh clone with either autocrlf
+  setting (37 files "changed" in one, 11 in the other). It now compares each
+  file modulo line endings; a real change still alters every form.
+- Also for stable identities across devices: the app's core source hash is
+  computed over LF-normalized text, and mobile/.gitattributes pins the core
+  sources to LF and the batch and PowerShell scripts to CRLF.
+- Verified in fresh clones with autocrlf=true and autocrlf=false: inspect_m1.py
+  passes 22 checks, validation.replay --all gives 28 fixtures and 0
+  differences, the verifier's 14 tests pass, and the four PowerShell tools run
+  and stop at their named prerequisites with exit 2.
+- Not changed: the build contract's sentence calling the run files ignored.
+  That file is part of the identity the M1 evidence records; editing it would
+  make inspect_m1.py report drift until M1 is re-run and re-reviewed. Fold the
+  correction into the contract's next reviewed revision. The validation
+  package's own identity (validation/manifest.py) also stays byte-exact, which
+  belongs to tickets 10 and 18.
