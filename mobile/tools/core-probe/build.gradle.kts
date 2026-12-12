@@ -20,10 +20,21 @@ kotlin {
     sourceSets {
         named("main") { kotlin.srcDir("../../core/src/commonMain/kotlin") }
         named("test") {
+            // The core's FixtureFiles is a multiplatform expect/actual pair, which a plain
+            // JVM project cannot compile. This project carries the JVM half itself under
+            // src/test/kotlin.
             kotlin.srcDir("../../core/src/commonTest/kotlin")
             kotlin.srcDir("../../core/src/jvmTest/kotlin")
+            kotlin.exclude("**/FixtureFiles.kt")
         }
     }
+}
+
+// The JVM plugin's Java task defaults to the JDK that runs Gradle (21 here);
+// it has to agree with the Kotlin target or the build refuses to configure.
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
 }
 
 dependencies {

@@ -8,6 +8,7 @@ import org.kirill.freshshuffle.evidence.JsonCompare
 import org.kirill.freshshuffle.evidence.JsonReader
 import org.kirill.freshshuffle.evidence.ObservationJson
 import org.kirill.freshshuffle.evidence.Sha256
+import org.kirill.freshshuffle.evidence.asText
 import org.kirill.freshshuffle.evidence.TransitionJson
 import org.kirill.freshshuffle.evidence.textList
 import org.kirill.freshshuffle.history.HistoryState
@@ -16,7 +17,7 @@ import org.kirill.freshshuffle.history.TransitionResult
 import org.kirill.freshshuffle.model.ClaimPolicy
 import org.kirill.freshshuffle.model.ContractException
 import org.kirill.freshshuffle.model.GenerationUnitId
-import org.kirill.freshshuffle.model.Method
+import org.kirill.freshshuffle.shuffle.Method
 import org.kirill.freshshuffle.model.PoolDeclaration
 import org.kirill.freshshuffle.model.PoolId
 import org.kirill.freshshuffle.model.PoolKind

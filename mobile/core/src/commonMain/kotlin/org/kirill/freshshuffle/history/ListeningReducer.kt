@@ -23,7 +23,6 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import org.kirill.freshshuffle.shuffle.PoolSnapshot
 import org.kirill.freshshuffle.shuffle.TrackView
-import kotlinx.serialization.json.JsonObject
 
 /*
  * listening/3 state: pools, queues, the open encounter and the journal of
@@ -749,11 +748,14 @@ private fun entryIndex(entries: List<QueueEntry>, entryId: QueueEntryId): Int {
 data class GeneratedOrder(val unitId: String, val method: String, val order: List<TrackId>, val digest: String)
 
 sealed class QueueEdit {
-    data class Add(val entryId: QueueEntryId, val trackId: TrackId, val afterEntryId: QueueEntryId?) : QueueEdit()
+    /** The entry every kind of edit acts on. */
+    abstract val entryId: QueueEntryId
 
-    data class Remove(val entryId: QueueEntryId) : QueueEdit()
+    data class Add(override val entryId: QueueEntryId, val trackId: TrackId, val afterEntryId: QueueEntryId?) : QueueEdit()
 
-    data class Move(val entryId: QueueEntryId, val toIndex: Int) : QueueEdit()
+    data class Remove(override val entryId: QueueEntryId) : QueueEdit()
+
+    data class Move(override val entryId: QueueEntryId, val toIndex: Int) : QueueEdit()
 
     val wire: String
         get() = when (this) {
@@ -831,8 +833,6 @@ sealed class Observation {
 
 /** What one observation changed, in order. */
 sealed class Transition {
-    abstract fun toJson(): JsonObject
-
     data class EncounterStarted(val encounterId: EncounterId, val trackId: TrackId, val source: PoolId) : Transition()
 
     data class MeaningfulExposure(val trackId: TrackId, val source: PoolId) : Transition()
@@ -893,7 +893,8 @@ sealed class Transition {
             is StateReloaded -> "state_reloaded"
         }
 
-    override fun toJson(): JsonObject {
+    /** The transition in the vocabulary the fixtures record. */
+    fun toJson(): JsonObject {
         val body: List<Pair<String, JsonElement?>> = when (this) {
             is EncounterStarted -> listOf("encounter_id" to CanonicalJson.str(encounterId.value), "track_id" to trackId.json, "source" to source.json)
             is MeaningfulExposure -> listOf("track_id" to trackId.json, "source" to source.json)
@@ -1008,7 +1009,8 @@ private fun HistoryState.bindShuffle(o: Observation.Shuffle, sink: TransitionSin
 private fun HistoryState.editQueue(o: Observation.QueueEdited, sink: TransitionSink) {
     val queue = queuesByPool[o.pool] ?: throw ContractException("no active queue for that pool")
     val entries = queue.entriesMutable
-    when (val edit = o.edit) {
+    val edit = o.edit
+    when (edit) {
         is QueueEdit.Add -> {
             if (edit.trackId !in trackMetadata) throw ContractException("unknown track")
             if (entries.any { it.entryId == edit.entryId }) throw ContractException("entry ids are distinct")

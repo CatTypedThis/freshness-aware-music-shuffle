@@ -103,7 +103,6 @@ class JournalStore(
             for (envelope in batch.events) {
                 // Sequences only move forward. A failed write leaves a detectable gap, never a rewrite.
                 if (envelope.sequence <= lastSequence(db)) throw IllegalStateException("event ${envelope.eventId} repeats an earlier sequence")
-                sequence = envelope.sequence
                 val payload = CanonicalJson.write(envelope.payload)
                 val values = ContentValues().apply {
                     put("sequence", envelope.sequence)
@@ -231,7 +230,7 @@ class JournalStore(
             ActiveQueue(
                 QueueSnapshot(
                     c.getString(0), org.kirill.freshshuffle.model.PoolId(c.getString(1)), c.getString(2), c.getString(3), c.getString(4),
-                    emptyList(), c.getInt(5), c.getLong(7), CanonicalJson.parseObject(c.getString(8)),
+                    emptyList(), c.getInt(5), c.getLong(6), c.getLong(7), CanonicalJson.parseObject(c.getString(8)),
                 ),
                 c.getLong(6),
             )
@@ -253,7 +252,7 @@ class JournalStore(
             put("unit_id", queue.unitId)
             put("generation_digest", queue.generationDigest)
             put("position", queue.position)
-            put("position_ms", 0L)
+            put("position_ms", queue.positionMs)
             put("revision", queue.revision)
             put("algorithm_config", CanonicalJson.write(queue.algorithmConfig))
         }

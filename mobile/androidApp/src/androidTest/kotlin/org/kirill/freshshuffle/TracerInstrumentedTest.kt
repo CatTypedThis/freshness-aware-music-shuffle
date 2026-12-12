@@ -127,7 +127,7 @@ class TracerInstrumentedTest {
         onMain {
             assertTrue(context.bindService(Intent(context, PlaybackService::class.java).setAction(PlaybackService.ACTION_LOCAL), connection, Context.BIND_AUTO_CREATE))
         }
-        assertTrue(connected.await(20, TimeUnit.SECONDS), "the playback service did not connect")
+        assertTrue("the playback service did not connect", connected.await(20, TimeUnit.SECONDS))
         return service!!
     }
 
@@ -144,7 +144,7 @@ class TracerInstrumentedTest {
         grantAudioRead()
         indexPushedMedia()
         val media = countAudio()
-        assertTrue(media >= MIN_TRACKS, "prerequisite missing: at least $MIN_TRACKS disposable audio files under Music; found $media")
+        assertTrue("prerequisite missing: at least $MIN_TRACKS disposable audio files under Music; found $media", media >= MIN_TRACKS)
         assertEquals("org.kirill.freshshuffle.testapp", context.packageName) // scripted runs never touch the personal app
 
         ActivityScenario.launch(MainActivity::class.java).use {
@@ -155,7 +155,7 @@ class TracerInstrumentedTest {
             // 1. Access and scan: identities are assigned, the pool matches what can play.
             onMain { coordinator.scan() }
             await("the scan to populate the pool", 60_000) { (coordinator.recordingState.pools[ALL]?.members?.size ?: 0) >= media }
-            val identities = runtime.catalog.availableTracks().map { it.trackId.value }.sorted()
+            val identities = kotlinx.coroutines.runBlocking { runtime.catalog.availableTracks() }.map { it.trackId.value }.sorted()
             assertEquals(media, identities.size)
 
             // 2. An explicit Shuffle with B is committed, then handed to the player in its exact order.
@@ -167,7 +167,7 @@ class TracerInstrumentedTest {
             assertEquals(media, queue.entries.map { it.trackId }.toSet().size) // generated entries are unique
             onMain {
                 assertEquals(queue.entries.map { it.trackId.value }, (0 until player.mediaItemCount).map { player.getMediaItemAt(it).mediaId })
-                assertTrue(!player.shuffleModeEnabled, "the player must never apply a second shuffle")
+                assertTrue("the player must never apply a second shuffle", !player.shuffleModeEnabled)
             }
             await("playback to start", 30_000) { player.isPlaying }
             await("the first encounter", 10_000) { coordinator.recordingState.encounter != null }
@@ -179,7 +179,7 @@ class TracerInstrumentedTest {
             onMain { player.pause() }
             await("the pause", 10_000) { !player.isPlaying }
             val delivered = onMain { coordinator.recordingState.encounter!!.countableSeconds }
-            assertTrue(delivered in 12.0..19.0, "delivered $delivered s around the seek; expected about 15, and never the 45 a position jump would give")
+            assertTrue("delivered $delivered s around the seek; expected about 15, and never the 45 a position jump would give", delivered in 12.0..19.0)
 
             // 4. Background playback and system controls: the app leaves the screen, audio continues,
             //    the screen goes dark, a media key pauses, another resumes.
@@ -189,7 +189,7 @@ class TracerInstrumentedTest {
             await("audio in the background", 15_000) { player.isPlaying }
             shellAsync("input keyevent KEYCODE_POWER")
             Thread.sleep(8_000)
-            assertTrue(onMain { player.isPlaying }, "audio must continue with the app in the background and the screen off")
+            assertTrue("audio must continue with the app in the background and the screen off", onMain { player.isPlaying })
             shellAsync("input keyevent KEYCODE_MEDIA_PAUSE")
             await("the media key to pause", 15_000) { !player.isPlaying }
             shellAsync("input keyevent KEYCODE_POWER")
@@ -216,7 +216,7 @@ class TracerInstrumentedTest {
             FileOutputStream(markerFile).use { it.write(marker.toString().toByteArray()) }
 
             awaitCommits(service)
-            onMain { coordinator.recordingState.encounter!!.let { e -> assertTrue(!e.ended, "the process stops with an encounter open, as a lost process would") } }
+            onMain { coordinator.recordingState.encounter!!.let { e -> assertTrue("the process stops with an encounter open, as a lost process would", !e.ended) } }
             // The host force-stops the process right after this test; nothing is finalized here.
         }
     }
@@ -226,7 +226,7 @@ class TracerInstrumentedTest {
         assumeTrue(PHASE_RESTART == phase)
         grantAudioRead()
         indexPushedMedia()
-        assertTrue(markerFile.isFile, "prerequisite missing: the record phase's marker")
+        assertTrue("prerequisite missing: the record phase's marker", markerFile.isFile)
         val marker = JSONObject(markerFile.readText())
         val missingFile = arguments.getString("tracerMissingFile")
             ?: fail("prerequisite missing: tracerMissingFile, the path of one disposable audio file")
@@ -241,28 +241,30 @@ class TracerInstrumentedTest {
             onMain {
                 assertEquals(marker.getInt("size"), player.mediaItemCount)
                 assertEquals(marker.getInt("position"), player.currentMediaItemIndex)
-                assertTrue(abs(player.currentPosition - marker.getLong("positionMs")) < 5_000, "restored at the committed position")
-                assertTrue(!player.playWhenReady && !player.isPlaying, "restored paused: audio resumes only on an explicit action")
+                assertTrue("restored at the committed position", abs(player.currentPosition - marker.getLong("positionMs")) < 5_000)
+                assertTrue("restored paused: audio resumes only on an explicit action", !player.playWhenReady && !player.isPlaying)
                 assertTrue(!player.shuffleModeEnabled)
             }
             // What the lost process left open was closed with what had been committed: never
             // more than was played, and at most the checkpoint interval short of it.
-            val lost = coordinator.recordingState.encounter
-            assertTrue(lost != null && lost.ended, "no encounter is resurrected live")
+            val lost = requireNotNull(coordinator.recordingState.encounter) { "no encounter is resurrected live" }
+            assertTrue("no encounter is resurrected live", lost.ended)
             val played = marker.getDouble("deliveredBeforeStop")
-            assertTrue(lost.countableSeconds <= played + 2.5, "${lost.countableSeconds} s committed after at most ${played + 2.5} s played")
-            assertTrue(played - lost.countableSeconds <= 15.5, "${played - lost.countableSeconds} s unknown; at most 15 s is allowed")
+            assertTrue("${lost.countableSeconds} s committed after at most ${played + 2.5} s played", lost.countableSeconds <= played + 2.5)
+            assertTrue("${played - lost.countableSeconds} s unknown; at most 15 s is allowed", played - lost.countableSeconds <= 15.5)
             val endedReasons = kotlinx.coroutines.runBlocking { runtime.store.events() }
                 .filter { it.type == "observation" }
                 .map { org.kirill.freshshuffle.evidence.JsonReader(it.payload) }
                 .filter { it.strOrNull("op") == "end" }
                 .map { it.strOrNull("reason") }
-            assertTrue("process_lost" in endedReasons, "the interrupted encounter is recorded as such: $endedReasons")
+            assertTrue("the interrupted encounter is recorded as such: $endedReasons", "process_lost" in endedReasons)
 
             // 2. An unchanged rescan keeps every identity.
             onMain { coordinator.scan() }
-            await("the rescan", 60_000) { coordinator.recordingState.pools[ALL]?.members?.size ?: 0 >= marker.getJSONArray("identities").length() }
-            val identities = runtime.catalog.availableTracks().map { it.trackId.value }.sorted()
+            await("the rescan", 60_000) {
+                (coordinator.recordingState.pools[ALL]?.members?.size ?: 0) >= marker.getJSONArray("identities").length()
+            }
+            val identities = kotlinx.coroutines.runBlocking { runtime.catalog.availableTracks() }.map { it.trackId.value }.sorted()
             val expected = (0 until marker.getJSONArray("identities").length()).map { marker.getJSONArray("identities").getString(it) }
             assertEquals(expected, identities)
 
@@ -284,7 +286,7 @@ class TracerInstrumentedTest {
             clickText("SAVE", timeoutMs = 20_000)
             await("the screen to confirm the export", 60_000) { nodeWithText("exported") != null }
             val pulled = shell("ls /sdcard/Download/freshshuffle-evidence-testbed.zip")
-            assertTrue(pulled.contains("freshshuffle-evidence-testbed.zip"), "the package was not written where the picker saved it")
+            assertTrue("the package was not written where the picker saved it", pulled.contains("freshshuffle-evidence-testbed.zip"))
             awaitCommits(service)
         }
     }

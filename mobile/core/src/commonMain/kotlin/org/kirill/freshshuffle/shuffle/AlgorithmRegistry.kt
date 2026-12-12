@@ -4,7 +4,6 @@ import org.kirill.freshshuffle.evidence.CanonicalJson
 import org.kirill.freshshuffle.evidence.Sha256
 import org.kirill.freshshuffle.model.ContractException
 import org.kirill.freshshuffle.model.GenerationUnitId
-import org.kirill.freshshuffle.model.Method
 import org.kirill.freshshuffle.model.TrackId
 import org.kirill.freshshuffle.model.Versions
 import kotlinx.serialization.json.JsonObject

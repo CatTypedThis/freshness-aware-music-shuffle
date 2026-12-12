@@ -94,8 +94,11 @@ object Sha256 {
 
     fun digestUtf8(text: String): ByteArray = digest(text.encodeToByteArray())
 
-    /** Lower-case hexadecimal. */
-    fun hex(bytes: ByteArray): String {
+    /** Lower-case hexadecimal of the SHA-256 of [bytes]. */
+    fun hex(bytes: ByteArray): String = formatHex(digest(bytes))
+
+    /** Lower-case hexadecimal of bytes that are already a digest. */
+    fun formatHex(bytes: ByteArray): String {
         val digits = "0123456789abcdef"
         val out = StringBuilder(bytes.size * 2)
         for (b in bytes) {
@@ -105,7 +108,7 @@ object Sha256 {
         return out.toString()
     }
 
-    fun hexUtf8(text: String): String = hex(digestUtf8(text))
+    fun hexUtf8(text: String): String = formatHex(digestUtf8(text))
 
     private fun rotateRight(x: Long, n: Int): Long = ((x ushr n) or (x shl (32 - n))) and 0xffffffffL
 }

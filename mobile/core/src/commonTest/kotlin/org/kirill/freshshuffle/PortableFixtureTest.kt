@@ -5,7 +5,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import org.kirill.freshshuffle.evidence.CanonicalJson
 import org.kirill.freshshuffle.evidence.Sha256
 import org.kirill.freshshuffle.model.GenerationUnitId
-import org.kirill.freshshuffle.model.Method
+import org.kirill.freshshuffle.shuffle.Method
 import org.kirill.freshshuffle.model.PoolId
 import org.kirill.freshshuffle.model.Preference
 import org.kirill.freshshuffle.model.Track
@@ -99,7 +99,7 @@ class PortableFixtureTest {
     @Test
     fun theDrawStreamMatchesTheRecordedHashUniforms() {
         // validation/draws.py: a 53-bit uniform from SHA-256 over length-prefixed UTF-8 fields.
-        assertEquals("d04b72a650ce0f8ce4963330a53ee2832733d2baeffff3c1d8e256cca096d120", Sha256.hex(DrawStream.digest("abc")))
+        assertEquals("d04b72a650ce0f8ce4963330a53ee2832733d2baeffff3c1d8e256cca096d120", DrawStream.digestHex("abc"))
         assertEquals(0.03786368623645153, DrawStream.uniform("av-snapshot-seeds/1", "av3-m1-fixtures", "m1-fixture", "race-ties", "candidate_b", "rt-b", "race", "flexible", "t0000"))
         assertEquals(0.026950483332792707, DrawStream.uniform("phone-runtime-sha256-53/1", "install-7f3a", "epoch-01", "unit-0001", "candidate_b", "race", "flexible", "t0000"))
     }

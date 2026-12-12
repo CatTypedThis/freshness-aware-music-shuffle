@@ -130,15 +130,15 @@ class DrawTape(
 
     fun toJson(): JsonObject {
         fun lanes(values: Map<Lane, Double>): JsonObject =
-            CanonicalJson.obj(values.keys.sortedBy { it.wire }.map { lane -> lane.wire to CanonicalJson.str(Binary64Hex.format(values.getValue(lane))) }.toTypedArray())
+            CanonicalJson.obj(values.keys.sortedBy { it.wire }.map { lane -> lane.wire to CanonicalJson.str(Binary64Hex.format(values.getValue(lane))) })
         fun byTrack(values: Map<TrackId, Map<Lane, Double>>): JsonObject =
-            CanonicalJson.obj(values.keys.sorted().map { t -> t.value to lanes(values.getValue(t)) }.toTypedArray())
+            CanonicalJson.obj(values.keys.sorted().map { t -> t.value to lanes(values.getValue(t)) })
         return CanonicalJson.obj(
             "draws_version" to CanonicalJson.str(drawsVersion),
             "race_keys" to byTrack(raceKeys),
             "upstream_uniforms" to byTrack(upstreamUniforms),
             "fisher_yates" to CanonicalJson.arr(fisherYates.map { CanonicalJson.num(it) }),
-            "tie_keys" to CanonicalJson.obj(tieKeys.keys.sorted().map { t -> t.value to CanonicalJson.str(Binary64Hex.format(tieKeys.getValue(t))) }.toTypedArray()),
+            "tie_keys" to CanonicalJson.obj(tieKeys.keys.sorted().map { t -> t.value to CanonicalJson.str(Binary64Hex.format(tieKeys.getValue(t))) }),
             "reserved" to CanonicalJson.obj(
                 "first" to CanonicalJson.arr(reservedFirst.map { CanonicalJson.num(it) }),
                 "second" to CanonicalJson.arr(reservedSecond.map { CanonicalJson.num(it) }),
@@ -210,6 +210,9 @@ object DrawStream {
         }
         return Sha256.digest(message)
     }
+
+    /** Lower-case hexadecimal of the field list's digest. */
+    fun digestHex(vararg fields: String): String = Sha256.formatHex(digest(*fields))
 
     /** A binary64 in [0, 1) with 53 explicit bits. */
     fun uniform(vararg fields: String): Double {

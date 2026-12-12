@@ -12,16 +12,16 @@ import org.kirill.freshshuffle.history.Transition
 import org.kirill.freshshuffle.history.TransitionResult
 import org.kirill.freshshuffle.history.listenedThreshold
 import org.kirill.freshshuffle.history.reachesThreshold
-import org.kirill.freshshuffle.model.ClaimStatus
+import org.kirill.freshshuffle.history.ClaimStatus
 import org.kirill.freshshuffle.model.CountableFlag
 import org.kirill.freshshuffle.model.EncounterId
 import org.kirill.freshshuffle.model.GenerationUnitId
-import org.kirill.freshshuffle.model.Method
+import org.kirill.freshshuffle.shuffle.Method
 import org.kirill.freshshuffle.model.PoolDeclaration
 import org.kirill.freshshuffle.model.PoolId
 import org.kirill.freshshuffle.model.PoolKind
 import org.kirill.freshshuffle.model.QueueEntryId
-import org.kirill.freshshuffle.model.Route
+import org.kirill.freshshuffle.history.Route
 import org.kirill.freshshuffle.model.RouteMode
 import org.kirill.freshshuffle.model.RoutingPolicy
 import org.kirill.freshshuffle.model.Track
@@ -114,9 +114,9 @@ class ListeningBoundaryTest {
     @Test
     fun twoTwentySecondEncountersNeverAccumulateCredit() {
         var s = world(180.0)
-        for (e in listOf("e1", "e2")) {
-            s = applied(s, start(e)).state
-            s = applied(s, end(e, t0 + 20 * second, final = 20.0)).state
+        for ((i, e) in listOf("e1", "e2").withIndex()) {
+            s = applied(s, start(e, at = t0 + i * 60 * second)).state
+            s = applied(s, end(e, t0 + (i * 60 + 20) * second, final = 20.0)).state
         }
         assertEquals(0.0, credit(s, 0), 0.0)
         assertEquals(ClaimStatus.OPEN, s.pools.getValue(all).claims.getValue(id(0)).status)
@@ -124,7 +124,8 @@ class ListeningBoundaryTest {
 
     @Test
     fun fortyPlusFortyQualifiesAnEightySecondThreshold() {
-        // Duration 160 s: the threshold is max(30, min(240, 80)) = 80 s of credit.
+        // Duration 160 s: the threshold is max(30, min(240, 80)) = 80 s of credit. The pool
+        // holds one track, so closing its only claim rolls it to a new cycle at once.
         var s = world(160.0)
         s = applied(s, start("e1")).state
         val first = applied(s, end("e1", t0 + 40 * second, final = 40.0))
@@ -135,8 +136,12 @@ class ListeningBoundaryTest {
         s = applied(s, start("e2", at = t0 + 60 * second)).state
         val secondEncounter = applied(s, end("e2", t0 + 100 * second, final = 40.0))
         s = secondEncounter.state
-        assertEquals(listOf("claim_closed", "qualified", "encounter_ended"), secondEncounter.transitions.map { it.type })
-        assertEquals(ClaimStatus.CLOSED, s.pools.getValue(all).claims.getValue(id(0)).status)
+        assertEquals(
+            listOf("meaningful_exposure", "claim_closed", "cycle_rollover", "qualified", "encounter_ended"),
+            secondEncounter.transitions.map { it.type },
+        )
+        assertEquals(2, s.pools.getValue(all).cycle)
+        assertEquals(ClaimStatus.OPEN, s.pools.getValue(all).claims.getValue(id(0)).status)
         assertEquals(1, s.pools.getValue(all).counter)
         assertEquals(t0 + 100 * second, s.pools.getValue(all).tracks.getValue(id(0)).lastListenMs)
         assertEquals(0.0, credit(s, 0), 0.0) // closed: the claim no longer accumulates
@@ -162,7 +167,10 @@ class ListeningBoundaryTest {
         val outcome = applied(natural, end("e1", t0 + 20 * second, final = 20.0, reason = "natural_completion", naturalEnd = true))
         assertTrue(outcome.state.encounter!!.qualified)
         assertEquals("natural_end", (outcome.transitions.first { it is Transition.Qualified } as Transition.Qualified).how.wire)
-        assertEquals(ClaimStatus.CLOSED, outcome.state.pools.getValue(all).claims.getValue(id(0)).status)
+        // The qualification closed the claim; the pool's only track then rolled the cycle over.
+        assertEquals(listOf("claim_closed", "cycle_rollover", "qualified", "encounter_ended"), outcome.transitions.map { it.type })
+        assertEquals(2, outcome.state.pools.getValue(all).cycle)
+        assertEquals(1, outcome.state.sourceOrdinal)
     }
 
     @Test
@@ -213,8 +221,10 @@ class ListeningBoundaryTest {
         val later = (outcome as TransitionResult.Applied).state
         val backwards = reducer.apply(later, start("e2", at = t0 - 1))
         assertIs<TransitionResult.Refused>(backwards)
+        // The refusal changed nothing: same clock, still the first encounter open, same ordinal.
         assertEquals(t0, later.clockMs)
-        assertNull(later.encounter)
+        assertEquals(EncounterId("e1"), later.encounter?.encounterId)
+        assertEquals(1, later.seq)
     }
 
     @Test
@@ -257,7 +267,7 @@ class ListeningBoundaryTest {
         assertTrue(reloaded.unchanged)
         assertEquals(before, outcome.state.view())
         assertEquals(factsBefore, outcome.state.sourceFacts.map { CanonicalJson.write(it.toJson()) })
-        assertEquals(52.5, credit(outcome.state, 0), 0.0)
+        assertEquals(40.0, credit(outcome.state, 0), 0.0) // the second encounter is 12.5 s in: credit starts only at 30 s
         assertEquals(12.5, outcome.state.encounter!!.countableSeconds, 0.0)
     }
 
@@ -288,30 +298,43 @@ class ListeningBoundaryTest {
             PoolDeclaration(fav, PoolKind.PLAYLIST, listOf(id(0))),
             PoolDeclaration(gym, PoolKind.PLAYLIST, emptyList()),
         )
+        // fav has its own direct listening first; sleep listens later, so an imported
+        // exposure would carry the later time and visibly replace fav's own.
         var s = world(180.0, pools = pools)
-        s = applied(s, start("s1", source = sleep)).state
-        s = applied(s, end("s1", t0 + 45 * second, final = 45.0)).state
         s = applied(s, start("f1", source = fav, at = t0 + 100 * second)).state
         s = applied(s, end("f1", t0 + 145 * second, final = 45.0)).state
-        assertEquals(45.0, credit(s, 0, sleep), 0.0)
+        s = applied(s, start("s1", source = sleep, at = t0 + 200 * second)).state
+        s = applied(s, end("s1", t0 + 245 * second, final = 45.0)).state
         assertEquals(45.0, credit(s, 0, fav), 0.0)
+        assertEquals(t0 + 145 * second, s.pools.getValue(fav).tracks.getValue(id(0)).exposureMs)
+        assertEquals(45.0, credit(s, 0, sleep), 0.0)
 
         // The general default moves to partial, but saved history is reapplied only for an unrelated route.
         val policy = RoutingPolicy(RouteMode.NONE, RouteMode.PARTIAL, emptyList())
         val scope = HistoryScope(listOf(Route(sleep, gym)), 0, s.seq)
-        val outcome = applied(s, Observation.PolicyChanged(t0 + 200 * second, policy, applyHistory = true, historyScope = scope))
+        val outcome = applied(s, Observation.PolicyChanged(t0 + 300 * second, policy, applyHistory = true, historyScope = scope))
         s = outcome.state
         assertEquals(listOf("policy_set", "history_applied"), outcome.transitions.map { it.type })
         assertEquals(45.0, credit(s, 0, fav), 0.0) // direct credit survives
         assertEquals(t0 + 145 * second, s.pools.getValue(fav).tracks.getValue(id(0)).exposureMs) // its own exposure, not an import
+        assertEquals(ClaimStatus.OPEN, s.pools.getValue(fav).claims.getValue(id(0)).status)
         assertEquals(45.0, credit(s, 0, sleep), 0.0) // source facts never change
-        assertEquals(1, s.sourceOrdinal)
+        assertEquals(0, s.sourceOrdinal) // two 45-second exposures on a 180-second track never qualify
 
-        // Without the explicit scope, the changed sleep->fav route is imported as a partial effect.
-        val imported = applied(s, Observation.PolicyChanged(t0 + 300 * second, policy, applyHistory = true))
-        assertEquals(t0 + 45 * second, imported.state.pools.getValue(fav).tracks.getValue(id(0)).exposureMs)
-        assertEquals(45.0, credit(imported.state, 0, fav), 0.0) // a partial import never adds credit
-        assertEquals(ClaimStatus.OPEN, imported.state.pools.getValue(fav).claims.getValue(id(0)).status)
+        // Naming the route applies it: a partial import replaces the exposure time,
+        // never adds credit and never closes the claim.
+        s = applied(s, Observation.PolicyChanged(
+            t0 + 400 * second, policy, applyHistory = true,
+            historyScope = HistoryScope(listOf(Route(sleep, fav)), 0, s.seq),
+        )).state
+        assertEquals(t0 + 245 * second, s.pools.getValue(fav).tracks.getValue(id(0)).exposureMs)
+        assertEquals(45.0, credit(s, 0, fav), 0.0)
+        assertEquals(ClaimStatus.OPEN, s.pools.getValue(fav).claims.getValue(id(0)).status)
+
+        // An omitted scope selects only routes whose effective mode changed: an unchanged policy moves nothing.
+        s = applied(s, Observation.PolicyChanged(t0 + 500 * second, policy, applyHistory = true)).state
+        assertEquals(t0 + 245 * second, s.pools.getValue(fav).tracks.getValue(id(0)).exposureMs)
+        assertEquals(3, s.policyEpoch)
     }
 
     @Test

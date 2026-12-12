@@ -16,10 +16,10 @@ import kotlinx.serialization.json.JsonPrimitive
  * taken over archived bytes and semantic agreement is compared separately.
  */
 object CanonicalJson {
-    private val json = Json { allowSpecialValues = false; ignoreUnknownKeys = true }
+    private val json = Json { allowSpecialFloatingPointValues = false; ignoreUnknownKeys = true }
     private val INTEGER = Regex("-?(0|[1-9][0-9]*)")
 
-    fun parse(text: String): JsonElement = json.decodeToJsonElement(text)
+    fun parse(text: String): JsonElement = json.parseToJsonElement(text)
 
     /** Parses only if the text is a JSON object. */
     fun parseObject(text: String): JsonObject = parse(text) as? JsonObject
@@ -81,7 +81,7 @@ object CanonicalJson {
     }
 
     private fun number(literal: String): String {
-        if (INTEGER.matches(literal)) return literal
+        if (INTEGER.matches(literal) || literal == "true" || literal == "false") return literal
         val value = literal.toDouble()
         require(value.isFinite()) { "a canonical number cannot be NaN or infinite" }
         return value.toString()
@@ -196,6 +196,9 @@ object JsonCompare {
             isBooleanOrNull(expected) || isBooleanOrNull(actual) -> {
                 if (expected != actual) out += Difference(path, render(expected), render(actual))
             }
+            isString(expected) || isString(actual) -> {
+                if (expected != actual) out += Difference(path, render(expected), render(actual))
+            }
             expected is JsonPrimitive && actual is JsonPrimitive -> {
                 val a = expected.content.toDouble()
                 val b = actual.content.toDouble()
@@ -218,6 +221,8 @@ object JsonCompare {
             else -> if (expected != actual) out += Difference(path, render(expected), render(actual))
         }
     }
+
+    private fun isString(e: JsonElement?): Boolean = e is JsonPrimitive && e.isString
 
     private fun isBooleanOrNull(e: JsonElement?): Boolean =
         e is JsonNull || (e is JsonPrimitive && !e.isString && (e.content == "true" || e.content == "false"))

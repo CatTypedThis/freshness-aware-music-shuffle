@@ -1,9 +1,13 @@
+@file:OptIn(UnstableApi::class)
+
 package org.kirill.freshshuffle.catalog
 
+import androidx.annotation.OptIn
 import android.net.Uri
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.util.ParsableByteArray
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.extractor.DefaultExtractorInput
@@ -39,7 +43,7 @@ object PayloadFingerprint {
         val dataSpec = DataSpec.Builder().setUri(uri).build()
         val digest = java.security.MessageDigest.getInstance("SHA-256")
         read(source, dataSpec) { buffer, length -> digest.update(buffer, 0, length) }
-        return Sha256.hex(digest.digest())
+        return Sha256.formatHex(digest.digest())
     }
 
     /**
@@ -60,7 +64,7 @@ object PayloadFingerprint {
             val extractor = Mp3Extractor(0)
             extractor.init(output)
             if (extractor.extract(input, output) != Extractor.RESULT_END_OF_INPUT) return null
-            return Sha256.hex(digest.digest())
+            return Sha256.formatHex(digest.digest())
         } catch (e: Exception) {
             return null
         } finally {

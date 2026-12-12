@@ -88,6 +88,12 @@ android {
         }
     }
 
+    // The Java and Kotlin targets have to agree, or the build refuses to configure.
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
     lint {
         abortOnError = true
         warningsAsErrors = false
