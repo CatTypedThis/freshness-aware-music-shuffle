@@ -2,8 +2,7 @@
 
 A read-only local music player built to validate freshness-aware shuffle
 against the user's real library, while recording the evidence the validation
-standard requires. This is the **throwaway validation prototype** the wayfinder
-map carries execution through; it is not the production mobile app.
+standard requires. The Android player lives in [mobile](../mobile/).
 
 ## What it does
 
@@ -61,10 +60,8 @@ change. See `journal_migration_test.py`.
 
 The **Study** tab carries the scored-session study that
 [Define the Validation Standard](../.scratch/freshness-aware-shuffle/issues/06-define-validation-standard.md)
-calls for. It never evaluates the listening gate itself. Under the revised
-[project map](../.scratch/freshness-aware-shuffle/map.md), ticket 10 covers automated
-validation. A genuine study is deferred to the useful Android app and is planned
-in 22, built in 27, approved for launch in 28, performed in 23 and analysed in 24.
+calls for. It never evaluates the listening gate itself. [Automated comparisons](https://github.com/CatTypedThis/freshness-aware-music-shuffle/issues/1) and the
+[phone listening study](https://github.com/CatTypedThis/freshness-aware-music-shuffle/issues/5) are tracked separately.
 The first phone app needs only ordinary records and optional feedback.
 
 - **Evidence class is a property of the data directory.** Only the live
@@ -177,8 +174,7 @@ Sub-30s listens not appearing as "listened" in the History tab remains
 
 This prototype produces the evidence the validation standard (ticket 06)
 consumes, but it does **not** run the full three-gate study itself.
-[Automated validation](../.scratch/freshness-aware-shuffle/issues/10-run-real-library-validation.md)
-belongs to ticket 10; future real phone study work is split across 22/27/28/23/24.
+[Automated validation](https://github.com/CatTypedThis/freshness-aware-music-shuffle/issues/1) uses a separate test harness.
 The Windows harness remains a reference instrument, not a requirement to listen
 on Windows before building Android.
 What it provides:

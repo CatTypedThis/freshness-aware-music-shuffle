@@ -31,7 +31,7 @@ block choices, exclusions, and algorithm reveal?
 ## Comments
 
 Surfaced by the evidence-readiness audit in
-[Run Real-Library Validation](10-run-real-library-validation.md). The current
+[Run Real-Library Validation](https://github.com/CatTypedThis/freshness-aware-music-shuffle/issues/1). The current
 prototype can play blinded queues and journal queue/playback activity, but the
 default journal mixes automated test traffic with real use and does not yet
 record the scored-study feedback events required by
@@ -60,7 +60,7 @@ Yes. The prototype's **Study** tab now carries the whole blinded protocol, and
 every suite, including a real headless-browser run of the participant flow,
 passes on disposable state. This resolves the harness only. It does not run the
 listening study, does not evaluate the listening gate, and leaves
-[Run Real-Library Validation](10-run-real-library-validation.md) open.
+[Run Real-Library Validation](https://github.com/CatTypedThis/freshness-aware-music-shuffle/issues/1) open.
 
 ### How each minimum is met
 

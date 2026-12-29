@@ -16,11 +16,8 @@ fixture. It must not replace or be combined with the canonical validation pool.
 - Screened same-size duplicate candidates with first/last-block hashes, then
   used full SHA-256 for survivors. Normalized metadata and filenames provide
   weaker duplicate signals.
-- Stored canonical aggregate evidence in
-  [`04-real-library-audit-data.json`](04-real-library-audit-data.json), the
-  secondary-fixture evidence in
-  [`04-secondary-library-audit-data.json`](04-secondary-library-audit-data.json),
-  and the scanner in [`audit_library.py`](audit_library.py).
+- The two raw audit exports stay local because they contain library metadata.
+  The [scanner](audit_library.py) is available for reproducing the audit.
 
 This is a structural/header and metadata audit, not a full decode of every
 audio frame. It cannot rule out corruption late in an otherwise valid stream.

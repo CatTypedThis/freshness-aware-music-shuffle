@@ -92,6 +92,6 @@ headlessly against the real library. See `prototype/README.md`.
 
 This ticket built the evidence-capturing instrument; it did not run the
 three-gate validation study itself. That is
-[Run Real-Library Validation](10-run-real-library-validation.md), which this
+[Run Real-Library Validation](https://github.com/CatTypedThis/freshness-aware-music-shuffle/issues/1), which this
 prototype now unblocks. The prototype is a throwaway validation tool, not the
 production mobile app.
