@@ -36,3 +36,7 @@ validation/runs/**
 !validation/runs/*/review-target*/
 !validation/runs/*/review-target*/index.json
 !validation/runs/*/review-target*/attributable.patch
+
+# Agent team working files (2026-12-31). Plans, round reports and the lead log
+# are local working records. The role briefs and permission lists are tracked.
+agent-team/local/

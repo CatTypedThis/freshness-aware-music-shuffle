@@ -1,0 +1,2 @@
+# Agent team check scripts run in Git Bash and need LF line endings.
+agent-team/checks/*.sh text eol=lf
