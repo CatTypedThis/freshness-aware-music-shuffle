@@ -1,5 +1,9 @@
 # Audit the Real Music Library
 
+Delivery lane: GLM execution
+Readiness: complete; historical work, no action requested
+User participation: No action requested; execution is complete
+
 Type: task
 Status: resolved
 

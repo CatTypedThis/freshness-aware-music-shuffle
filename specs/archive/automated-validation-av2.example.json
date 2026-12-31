@@ -1,0 +1,270 @@
+{
+  "schema_version": "av-manifest/2",
+  "experiment_version": "av/2-proposed",
+  "status": "proposed",
+  "approval": {
+    "record": null,
+    "decisions": [],
+    "execution_scope": "preparation_only"
+  },
+  "source": {
+    "baseline_head": "ef14c0540369f618e8118e05b82a05775d99ee7b",
+    "tree_sha256": null,
+    "spec_sha256": null,
+    "input_index": null,
+    "listening_version": "listening/2",
+    "algorithm_version": "shuffle/2",
+    "numeric_policy": "binary64-exposure-1e-9/2"
+  },
+  "randomness": {
+    "allocation_version": "av-seeds/1",
+    "root": "av2-routing-consolidated-proposed",
+    "encoding": "sha256-length-prefixed-utf8",
+    "portable_draws": "recorded-integers-and-binary64-keys/1",
+    "holdout_guard": "freeze-before-unlock",
+    "cross_world_pairing": "shared-exogenous-pair-group/1"
+  },
+  "methods": {
+    "constructions": [
+      "candidate_a",
+      "candidate_b"
+    ],
+    "controls": [
+      "fresh_uniform",
+      "oldest_first",
+      "weights_only",
+      "best_of_several_proxy"
+    ],
+    "proxy_candidates": 32
+  },
+  "settings": {
+    "coverage": [
+      {
+        "id": "low",
+        "floors": [
+          [
+            30,
+            8
+          ],
+          [
+            70,
+            20
+          ]
+        ]
+      },
+      {
+        "id": "default",
+        "floors": [
+          [
+            30,
+            10
+          ],
+          [
+            70,
+            25
+          ]
+        ]
+      },
+      {
+        "id": "high",
+        "floors": [
+          [
+            30,
+            12
+          ],
+          [
+            70,
+            30
+          ]
+        ]
+      },
+      {
+        "id": "earlier",
+        "floors": [
+          [
+            25,
+            10
+          ],
+          [
+            60,
+            25
+          ]
+        ]
+      },
+      {
+        "id": "later",
+        "floors": [
+          [
+            40,
+            10
+          ],
+          [
+            80,
+            25
+          ]
+        ]
+      }
+    ],
+    "recency": [
+      "hybrid",
+      "time_only",
+      "listen_count_only"
+    ],
+    "cross_pool": [
+      "full",
+      "source_only"
+    ],
+    "settings_per_construction": 30,
+    "construction_cells": 60
+  },
+  "matrix": {
+    "histories": [
+      "cold",
+      "mature"
+    ],
+    "core": {
+      "tracks": 2429,
+      "session_listens": [
+        5,
+        20,
+        50,
+        100
+      ],
+      "reshuffle": [
+        "normal",
+        "frequent"
+      ],
+      "preferred_shares": [
+        0,
+        0.05,
+        0.2
+      ],
+      "scenarios": 48,
+      "total_seeds": 500,
+      "screen_seeds": 300,
+      "holdout_seeds": 200
+    },
+    "real_shape": {
+      "same_factors_as": "core",
+      "snapshot": null,
+      "snapshot_sha256": null,
+      "tracks": 2429,
+      "scenarios": 48,
+      "total_seeds": 500,
+      "screen_seeds": 300,
+      "holdout_seeds": 200
+    },
+    "robustness": {
+      "pool_sizes": [
+        30,
+        100,
+        2000,
+        10000
+      ],
+      "stresses": [
+        "artist_concentration",
+        "album_concentration",
+        "heavy_skipping",
+        "short_sessions",
+        "partial_encounters",
+        "membership",
+        "buried_history",
+        "cross_pool_none",
+        "cross_pool_partial",
+        "cross_pool_full",
+        "cross_pool_overrides"
+      ],
+      "scenarios": 88,
+      "total_seeds": 250,
+      "screen_seeds": 150,
+      "holdout_seeds": 100
+    },
+    "phone_shape": {
+      "status": "unknown",
+      "requires_amendment": true
+    },
+    "expected_paired_seed_units": {
+      "total": 70000,
+      "screen": 42000,
+      "holdout": 28000
+    },
+    "expected_external_tape_groups": {
+      "total": 64000,
+      "screen": 38400,
+      "holdout": 25600
+    }
+  },
+  "trajectories": {
+    "mature_history_listens_per_n": 3,
+    "method_warmup_listens_per_n": 3,
+    "cold_warmup_listens_per_n": 0,
+    "scored_listens_per_n": 12,
+    "claim_entry_cutoff_per_n": 3,
+    "attempt_cap_per_n": 240,
+    "logical_day_cap": null,
+    "probe_every_listens_per_n": 1
+  },
+  "inference": {
+    "unit": "paired-seed-cluster",
+    "method": "percentile-linear",
+    "resamples": 10000,
+    "confidence": 0.95,
+    "estimand": "metric_specific_seed_cluster",
+    "censoring": "complete-primary-cohort-or-inconclusive",
+    "maximum_wait_statistic": "observed_campaign_maximum"
+  },
+  "selection": {
+    "candidate": "section-6-pareto-frozen-one",
+    "baseline": "section-8-screening-rank",
+    "holdout_rescue": false,
+    "practical_controls": [
+      "weights_only",
+      "best_of_several_proxy"
+    ],
+    "product_claim_policy": "full_authorized_only"
+  },
+  "budgets": {
+    "pilot": {
+      "workers": 1,
+      "process_tree_rss_gib": 2,
+      "aggregate_wall_minutes": 15,
+      "evidence_gib": 1,
+      "min_free_gib": 2
+    },
+    "campaign": null
+  },
+  "paths": {
+    "run_root": "validation/runs",
+    "fixture_root": "validation/fixtures/portable-v2",
+    "synthetic_subdir": "synthetic",
+    "forbidden_data_roots": [
+      "prototype/data"
+    ],
+    "forbidden_ports": [
+      8765
+    ]
+  },
+  "routing": {
+    "version": "routing/1",
+    "product_decision_record": ".scratch/freshness-aware-shuffle/issues/18-plan-automated-validation.md",
+    "general_all_songs_default": "none",
+    "inherited_full_default": false,
+    "override_modes": [
+      "inherit",
+      "none",
+      "partial",
+      "full"
+    ],
+    "precedence": "explicit_source_route_over_general_default",
+    "partial_effect": "meaningful-exposure-05-half-soft-no-hard",
+    "history_application_default": "future_only",
+    "saved_history_checkbox_default": false,
+    "imports": "original_source_only_no_recursive_credit",
+    "worlds": [
+      "none",
+      "partial",
+      "full",
+      "overrides"
+    ]
+  }
+}

@@ -7,10 +7,15 @@ ticket 08:
   - the active stable queue keeps its own visible mode and never reorders
     merely because a different mode was selected
   - pressing Shuffle snapshots the selected pool and makes the armed mode active
+
+Scored studies (ticket 16) add a harness beside the player. While a scored
+session is active its assigned behavior generates the queue, every journal
+event is linked to the session, and the participant sees only a blind code.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import random
@@ -19,7 +24,9 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
+from clock import SystemClock
 from journal import Journal
 from library import ScannedTrack, ScanResult, read_artwork, scan_library
 from listening import (
@@ -33,6 +40,14 @@ from shuffle import (
     PoolTrack,
     QueueGeneration,
     generate_queue,
+)
+from study import (
+    WITHHELD_NOTE,
+    WITHHELD_USAGE_TYPES,
+    StudyHarness,
+    default_origin,
+    guard_live_data_dir,
+    resolve_evidence_class,
 )
 
 PREFERENCE_STATES = ("less", "neutral", "liked", "favorite")
@@ -72,11 +87,23 @@ class AppState:
     """In-memory app state. Disposable snapshots cache startup; the journal is
     authoritative. Persisted to a small JSON sidecar for restart restoration."""
 
-    def __init__(self, data_dir: str | Path, library_root: str = DEFAULT_ROOT) -> None:
+    def __init__(self, data_dir: str | Path, library_root: str = DEFAULT_ROOT,
+                 evidence_class: str | None = None, origin: str | None = None,
+                 clock: Any = None) -> None:
         self.data_dir = Path(data_dir)
+        # Refuse, do not merely avoid: a test process must never open the live
+        # data directory, however it was constructed (ticket 17's lesson).
+        guard_live_data_dir(self.data_dir)
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self.library_root = library_root
-        self.journal = Journal(self.data_dir / "usage_journal.db")
+        # Timestamps are evidence, so the clock is a dependency rather than a
+        # direct call. Tests inject a deterministic clock.
+        self.clock = clock or SystemClock()
+        # Evidence classification: only the live data directory records
+        # genuine listening by default; anything else is synthetic (ticket 16).
+        self.evidence_class = resolve_evidence_class(self.data_dir, evidence_class)
+        self.origin = origin or default_origin()
+        self.journal = Journal(self.data_dir / "usage_journal.db", clock=self.clock)
         self.tracks: dict[str, ScannedTrack] = {}
         self.scan_result: ScanResult | None = None
         self.pools: dict[str, ShufflePool] = {}
@@ -89,15 +116,23 @@ class AppState:
         self.current_encounter: Encounter | None = None
         self._state_file = self.data_dir / "app_state.json"
         self._restore()
+        # The scored-study harness reads the journal, so it is built last. Its
+        # hooks let it anchor every journal event and mark a session unscorable
+        # when a required write fails.
+        self.study = StudyHarness(self, evidence_class=self.evidence_class, origin=self.origin)
+        self.journal.on_append = self.study.on_usage_event
+        self.journal.on_write_failure = self.study.on_usage_write_failure
 
     # --- Lifecycle ---------------------------------------------------------
 
     def start(self) -> None:
         self.journal.record_app_run_start()
+        self.study.on_app_start()
 
     def close(self) -> None:
         self._persist()
         self.journal.close()
+        self.study.close()
 
     def _save(self) -> None:
         """Persist after a state mutation so an abrupt stop loses nothing."""
@@ -351,7 +386,9 @@ class AppState:
 
     # --- Shuffle -----------------------------------------------------------
 
-    def _pool_tracks(self, pool: ShufflePool) -> list[PoolTrack]:
+    def _pool_tracks(self, pool: ShufflePool,
+                     track_ids: list[str] | None = None) -> list[PoolTrack]:
+        ids = track_ids if track_ids is not None else pool.track_ids
         return [
             PoolTrack(
                 track_id=tid,
@@ -360,23 +397,43 @@ class AppState:
                 duration_seconds=self.tracks[tid].duration_seconds,
                 preference=self.preference(tid),
             )
-            for tid in pool.track_ids if tid in self.tracks
+            for tid in ids if tid in self.tracks
         ]
 
-    def shuffle(self, pool_id: str, seed: int | None = None) -> ShuffleSession:
-        """Snapshot the pool, generate a fresh queue, and make the armed mode active."""
+    def shuffle(self, pool_id: str, seed: int | None = None, *,
+                algorithm: str | None = None, track_ids: list[str] | None = None,
+                blind_code: str | None = None) -> ShuffleSession:
+        """Snapshot the pool, generate a fresh queue, and make the armed mode active.
+
+        A scored study passes the session's assigned ``algorithm``, its frozen
+        ``track_ids``, and the participant's ``blind_code`` explicitly; ordinary
+        shuffles use the armed algorithm over the pool as it is now. Either way
+        the journal records the real algorithm, version, and seed.
+        """
         pool = self.pools[pool_id]
-        algorithm = self.armed_algorithm
+        algorithm = algorithm or self.armed_algorithm
+        effective_ids = [
+            tid for tid in (track_ids if track_ids is not None else pool.track_ids)
+            if tid in self.tracks
+        ]
         if seed is None:
             seed = random.randrange(1, 2**31)
         now = time.monotonic()
 
+        # Playback still open on the outgoing queue ends here, so every playback
+        # attempt has an end event and stays inside exactly one queue.
+        self.end_encounter(reason="queue_replacement", natural_end=False)
         # End any prior session first, recording reached/unreached counts.
         self._end_active_session(cause="replaced")
 
-        request_id = self.journal.record_shuffle_requested(pool_id, algorithm, seed)
+        request_id = self.journal.record_shuffle_requested(
+            pool_id, algorithm, seed,
+            pool_track_count=len(effective_ids),
+            pool_snapshot_sha256=hashlib.sha256(
+                "\n".join(effective_ids).encode("utf-8")).hexdigest(),
+        )
         generation = generate_queue(
-            self._pool_tracks(pool), self.listening, algorithm, seed, now,
+            self._pool_tracks(pool, effective_ids), self.listening, algorithm, seed, now,
         )
         session_id = "sess_" + uuid.uuid4().hex[:10]
         session = ShuffleSession(
@@ -400,6 +457,7 @@ class AppState:
                 "algorithm_version": generation.algorithm_version,
                 "config_fingerprint": generation.config_fingerprint,
                 "seed": seed,
+                "blind_code": blind_code,
                 "full_order": list(generation.track_ids),
                 "coverage_floor_satisfied": generation.coverage_floor_satisfied,
                 "diversity_relaxations": generation.diversity_relaxations,
@@ -489,6 +547,9 @@ class AppState:
         if not self.active_session:
             return None
         session = self.active_session
+        # Playback open on the track being left ends here; the player has
+        # already banked the real stop position whenever it knows it.
+        self.end_encounter(reason="manual_change", natural_end=False)
         for i in range(min(index, len(session.queue))):
             session.queue[i].reached = True
         session.current_index = max(0, min(index, len(session.queue) - 1))
@@ -543,6 +604,9 @@ class AppState:
             return None
         session = self.active_session
         entry = session.queue[session.current_index]
+        # An attempt still open from before (for example after a page reload)
+        # ends here, so playback attempts never overlap and each has an end event.
+        self.end_encounter(reason="app_exit", natural_end=False)
         encounter = Encounter(
             encounter_id="enc_" + uuid.uuid4().hex[:10],
             track_id=track_id,
@@ -552,12 +616,16 @@ class AppState:
             starting_position_seconds=0.0,
             source=source,
             last_checkpoint_monotonic=time.monotonic(),
+            shuffle_session_id=session.session_id,
+            queue_revision=session.revision,
         )
         self.current_encounter = encounter
         self.journal.record_encounter_start(
             encounter.encounter_id, track_id, entry.queue_entry_id,
             0.0, source, shuffle_session_id=session.session_id,
+            queue_revision=session.revision,
         )
+        self.study.on_encounter_started(encounter)
         return encounter
 
     def checkpoint(self, position_seconds: float, playing: bool, seeked: bool = False) -> list[str]:
@@ -572,15 +640,20 @@ class AppState:
         encounter, transitions = apply_checkpoint(
             encounter, self.listening, duration, time.monotonic(),
             position_seconds, playing=playing, seeked=seeked,
+            margin_seconds=self.study.threshold_margin(),
         )
         self.current_encounter = encounter
         self.journal.record_playback_checkpoint(
             encounter.encounter_id, encounter.track_id,
             position_seconds, encounter.countable_seconds,
+            shuffle_session_id=encounter.shuffle_session_id,
+            queue_revision=encounter.queue_revision,
         )
         for t in transitions:
             self.journal.record_playback_transition(
                 encounter.encounter_id, encounter.track_id, t,
+                shuffle_session_id=encounter.shuffle_session_id,
+                queue_revision=encounter.queue_revision,
             )
         if transitions:  # meaningful_exposure / listened change the durable state
             self._save()
@@ -593,6 +666,8 @@ class AppState:
             self.current_encounter.encounter_id,
             self.current_encounter.track_id,
             kind, detail,
+            shuffle_session_id=self.current_encounter.shuffle_session_id,
+            queue_revision=self.current_encounter.queue_revision,
         )
 
     def end_encounter(self, reason: str, natural_end: bool, final_position: float | None = None) -> None:
@@ -604,19 +679,40 @@ class AppState:
         encounter, transitions = end_encounter(
             encounter, self.listening, duration, time.monotonic(),
             reason, natural_end, final_position_seconds=final_position,
+            margin_seconds=self.study.threshold_margin(),
         )
         self.current_encounter = None
         self.journal.record_encounter_end(
             encounter.encounter_id, encounter.track_id, reason,
             encounter.countable_seconds, natural_end,
+            shuffle_session_id=encounter.shuffle_session_id,
+            queue_revision=encounter.queue_revision,
         )
         for t in transitions:
             self.journal.record_playback_transition(
                 encounter.encounter_id, encounter.track_id, t,
+                shuffle_session_id=encounter.shuffle_session_id,
+                queue_revision=encounter.queue_revision,
             )
         self._save()  # listening state always changes on encounter end
 
     # --- Read-only views for the UI ---------------------------------------
+
+    def public_journal_events(self, limit: int = 200) -> list[dict]:
+        """Participant-safe journal view.
+
+        The raw payload text is dropped, and a payload that would name a
+        blinded scored session's algorithm (or carry its seed and decision
+        diagnostics) is withheld on the server until that session is revealed.
+        """
+        blinded = self.study.blinded_session_ids()
+        events = self.journal.all_events()[-limit:]
+        for event in events:
+            event.pop("payload_text", None)
+            if (event.get("scored_session_id") in blinded
+                    and event["event_type"] in WITHHELD_USAGE_TYPES):
+                event["payload"] = {"withheld": WITHHELD_NOTE}
+        return events
 
     def queue_view(self) -> list[dict]:
         if not self.active_session:
@@ -659,6 +755,10 @@ class AppState:
             return None
         track = self.tracks[track_id]
         session = self.active_session
+        # A queue generated for a scored session shows only the participant's
+        # blind code until that session's block is revealed.
+        blind_code = (self.study.blind_code_for_shuffle(session.session_id)
+                      if session else None)
         return {
             "track_id": track_id,
             "title": track.title,
@@ -666,9 +766,12 @@ class AppState:
             "album": track.album,
             "duration": track.duration_seconds,
             "preference": self.preference(track_id),
-            "active_algorithm": ALGORITHMS[session.algorithm]["label"] if session else None,
-            "armed_algorithm": self.armed_label(),
+            "active_algorithm": blind_code or (
+                ALGORITHMS[session.algorithm]["label"] if session else None),
+            "armed_algorithm": ("Assigned by study" if self.study.has_active_session()
+                                else self.armed_label()),
             "session_id": session.session_id if session else None,
+            "scored_session_active": self.study.has_active_session(),
         }
 
     def history_view(self, limit: int = 100) -> list[dict]:

@@ -1,5 +1,9 @@
 # Prototype the Deep-Sea Mobile Visual Direction
 
+Delivery lane: Planning: user participation
+Readiness: deferred; historical closure retained, no theme decision
+User participation: No action requested; historical planning is complete
+
 Type: prototype
 Status: resolved
 Blocked by: 03, 08

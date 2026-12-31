@@ -80,3 +80,20 @@ The authoritative ordered local record used to reconstruct playback, queue,
 shuffle, feedback, and failure history. It records information about listening
 but never captures audio content.
 _Avoid_: Analytics, audio recording, diagnostic log
+
+## Lightweight operation requirement (confirmed 2026-11-30)
+
+The app must remain reasonably lightweight in installed size, persistent app
+data, memory and shuffle computation. Music-file storage is separate. Large
+simulation archives are development evidence, not a runtime dependency.
+Do not require users to retain an ever-growing archive of complete past queues
+and decision traces merely to update shuffle weights and coverage. Preserve
+the listening facts needed by the agreed history/routing rules. If a requested
+feature conflicts with lightweight operation, explain the measured or supported
+tradeoff to Kirill before settling the design. Numeric budgets remain undecided.
+
+Kirill accepted a small snapshot comparison as the next testing direction.
+Longitudinal ordinary-use evidence can accumulate gradually, with optional
+future tester contributions under the existing consent/contribution contract.
+Those observations do not alone establish controlled comparisons or the full
+validation standard. Exact pilot limits and retention policy still need closure.

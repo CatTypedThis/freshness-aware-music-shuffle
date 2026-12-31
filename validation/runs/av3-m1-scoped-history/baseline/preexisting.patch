@@ -1,0 +1,533 @@
+diff --git a/.scratch/freshness-aware-shuffle/issues/10-run-real-library-validation.md b/.scratch/freshness-aware-shuffle/issues/10-run-real-library-validation.md
+index 8d80648..e9da14b 100644
+--- a/.scratch/freshness-aware-shuffle/issues/10-run-real-library-validation.md
++++ b/.scratch/freshness-aware-shuffle/issues/10-run-real-library-validation.md
+@@ -4,7 +4,7 @@ Type: task
+ Status: open
+ Delivery lane: GLM execution
+ User participation: No listening; return consequential deviations to approved 18
+-Readiness: M1 passed and reviewed on 2026-11-30 (uncommitted); M2 requires a separate request and the controls' own-rule checks
++Readiness: historical M1 passed; scoped-history supplement required by 12 audit before 19; M2 requires a separate request
+ Blocked by: none for M1; 09/15/16/17/18 resolved
+ Produces: M1 correctness/replay result, portable fixtures, exploratory snapshot report
+ Next step: 19 once 12 is approved; M2 on a separate request; later quantitative scope by explicit amendment
+@@ -134,3 +134,22 @@ Nothing is committed; the work sits uncommitted on `main` over `ef14c05`.
+ 
+ Decision for Kirill: whether to commit this as a checkpoint. Suggested next:
+ 12, then 19 can start from this engine.
++
++## Ticket 12 handoff audit: scoped-history supplement pending
++
++Current source is committed at the ticket-12 baseline 020ef40; the uncommitted
++notes above describe the historical M1 run, not today's worktree. The saved M1
++pass/review remains historical evidence. During 12 source inspection, a gap was
++found against approved specs/automated-validation.md section 3: World._shadow
++rebuilds all old routes under the current policy, so applying saved history to
++one route can rewrite an unrelated route's earlier future-only effects.
++
++No engine change is authorized by the ticket-12 specification task. A separate
++focused request in 10 must repair scoped route/range replay, add a mixed-policy
++unrelated-route fixture and independently review the result before 19 ports that
++behavior. See [execution contract section 1](../../../specs/android-execution.md#1-baseline-decisions-and-known-prerequisites)
++for the exact reproducer/expected invariants and supplemental result contract.
++Preserve original source qualification facts/times, unrelated/direct effects,
++outside-range policy epochs, active queue order and idempotency. Keep old M1
++evidence; version any changed portable interface and publish the supplement.
++M2/full quantitative work remains a separate request, not a new Android gate.
+diff --git a/.scratch/freshness-aware-shuffle/issues/11-decide-mobile-mvp-design.md b/.scratch/freshness-aware-shuffle/issues/11-decide-mobile-mvp-design.md
+index ba78bee..255253e 100644
+--- a/.scratch/freshness-aware-shuffle/issues/11-decide-mobile-mvp-design.md
++++ b/.scratch/freshness-aware-shuffle/issues/11-decide-mobile-mvp-design.md
+@@ -11,6 +11,17 @@ Next step: finish approval of 18, then separately request 12
+ 
+ ## Decision and authority
+ 
++**Testing storage amendment, 2026-11-30:** Kirill approved ticket 12's bounded
++ordinary diagnostic retention (30 days or 128 MiB, whichever is reached first),
++long-term essential source history and the proposed size targets. This supersedes
++D8/D9's preserve-all-unsent-detail/250 MB mobile soft budget for that diagnostic
++class only. Active dependencies, feedback and later study-protected evidence
++remain protected. No remote receipt is required for this approved expiry;
++manual file transfer still is not acknowledged contribution. See
++[android-mvp section 8](../../../specs/android-mvp.md#8-approved-testing-retention-and-engineering-budgets-r-resource)
++for the complete policy, evidence limits and size workload. Older wording below
++preserves decision history; the amendment controls current phone retention.
++
+ Kirill chose a full daily offline player, fresh phone history, Android 13+,
+ Kotlin Multiplatform shared core and Compose Multiplatform shared screens.
+ Android remains his daily-use and primary testing platform. Deliver a working
+diff --git a/.scratch/freshness-aware-shuffle/issues/12-write-mvp-spec-and-plan.md b/.scratch/freshness-aware-shuffle/issues/12-write-mvp-spec-and-plan.md
+index 055008b..75521a6 100644
+--- a/.scratch/freshness-aware-shuffle/issues/12-write-mvp-spec-and-plan.md
++++ b/.scratch/freshness-aware-shuffle/issues/12-write-mvp-spec-and-plan.md
+@@ -1,13 +1,13 @@
+ # Write the Provisional Android Specification and GLM Build Contracts
+ 
+ Type: task
+-Status: open
++Status: resolved
+ Delivery lane: Planning: user participation for resource/retention review; GLM execution for approved spec compilation
+-User participation: Review lightweight budgets/retention before phone persistence brief; other product choices settled
+-Readiness: 11/18 resolved; ready for resource/retention review and spec preparation on separate request
++User participation: Required product and testing resource/retention choices approved
++Readiness: complete; independent Standards/Spec review passed; focused 10 repair still gates 19
+ Blocked by: none for planning/spec preparation; actual M1 still required for 19
+-Produces: mobile specification and executable 19-21/26 briefs
+-Next step: separate implementation request for 19 after its correctness prerequisite
++Produces: mobile specification and executable 19-21 briefs; provider-neutral deferred 26 contract
++Next step: separately request focused scoped-history repair in 10, then implementation of 19
+ 
+ ## Objective and inputs
+ 
+@@ -128,6 +128,10 @@ then request implementation separately. Ticket 10 can proceed after approved 18.
+ 
+ ## Lightweight requirement input: 2026-11-30
+ 
++Historical review input: the M2 approval record and android-mvp/1 section 8 below
++now settle the proposed testing policy and numeric targets. Read the following
++questions as the motivation for that review, not as still unanswered decisions.
++
+ Kirill requires reasonably lightweight installed size, app data, memory and
+ shuffle computation. Distinguish music files from app overhead and essential
+ algorithm state from historical diagnostics. Do not require simulation-sized
+@@ -157,3 +161,207 @@ Measure representative data growth before asking Kirill to choose a retention
+ policy. 20 verifies the approved budgets and history correctness; 21 verifies
+ manual export and truthful storage/evidence health; 26 revisits acknowledged
+ compaction at friend-testing time. Do not make final phone retention an 18 blocker.
++
++## Execution record: 2026-11-30
++
++Started on explicit request to implement ticket 12. This is specification work,
++not permission to build the app. Baseline: clean index/worktree on branch
++`tickets-15-18-prototype-and-validation`, HEAD
++`020ef401f1dd663134d3d58cf76d986e6f4cb078`. The M1 note saying uncommitted work
++on main is historical; current source is committed. No staging or commits here.
++
++Milestones:
++
++1. Inspect approved requirements, source, portable fixtures and M1 evidence;
++   measure representative record growth before retention review.
++2. Obtain the remaining resource/retention choices, then compile
++   `specs/android-mvp.md` and `specs/android-execution.md`; extend 19-21/26.
++3. Verify requirement coverage, links, dependencies, command contracts and
++   compatibility evidence; review the specification and leave hardware checks
++   pending. Ticket closure and a separate build request follow review.
++
++### M1: representation evidence and then-pending decisions
++
++Reproducible probe:
++`python .scratch/freshness-aware-shuffle/estimates/12-storage-probe.py`.
++Results: [synthetic representation measurements](../estimates/12-storage-probe-20261130.json).
++No real library, journal, server, phone or cloud service was accessed. Synthetic
++SQLite stores were created in a temporary directory. The first two attempts
++failed on a missing constructor argument and unavailable SQLite dbstat support;
++the corrected final run passed using database file sizes after VACUUM.
++This is an engineering representation probe, not an Android benchmark or a
++complete persistence schema. The compact sample omits historical membership/
++policy operations, feedback, integrity anchors and catalog state; those add
++storage. Repeated cold metadata compresses unusually well. Values are not
++guarantees or upper bounds for a real phone library.
++
++At 2 h/day, 40 three-minute encounters/day, one year: 14,600 compact encounter
++facts occupied 15,798,272 SQLite bytes (about 15.1 MiB); including 175,200
++15-second checkpoints occupied 106,950,656 bytes (about 102 MiB). A cold
++10,000-track v2 queue/input/random-tape bundle occupied 856,916 compressed bytes
++(about 0.82 MiB). One daily bundle projects to about 298 MiB/year; ten daily
++bundles to about 2.9 GiB/year, before other evidence. Independent queues were
++not generated for a full year. Projection multiplies the measured bundle size.
++
++Recommendation, NOT APPROVED: retain essential source listening facts and
++reapplication inputs long term; bound ordinary inactive queue/checkpoint/
++decision diagnostics by 30 days or 128 MiB, whichever is reached first.
++Preserve active queue dependencies, feedback/corrections and any later
++study-protected evidence. Removing old unsent diagnostic detail would explicitly
++amend 11/13, losing exact old-queue replay and some detailed debugging. It must
++not erase the facts needed to reapply saved-history settings. Essential facts
++still grow; this does not establish a forever-bounded total store. The app must
++show missing replay ranges honestly. Existing retention rules remain in force.
++
++Alternatives presented: preserve all unsent evidence and accept indefinite
++growth; or bound source facts too, requiring explicit review of the resulting
++history/reapplication limits. Numeric size proposal, NOT APPROVED: APK <=50 MiB,
++installed app <=150 MiB, ordinary data <=256 MiB at the specified one-year /
++10,000-track workload, including <=64 MiB artwork cache. Audio, deliberate
++external exports/backups and temporary working space are separately reported.
++11's existing memory/latency/battery/crash targets remain the starting point.
++
++Kirill requested simpler explanations of both questions. No retention amendment
++or numeric size budget has been approved. Next action: explain the distinction
++between listening memory and detailed debugging records, and between installed
++program size and its saved data; obtain the actual choices before finalizing.
++
++### Handoff defect discovered during source inspection
++
++`specs/automated-validation.md` section 3 requires scoped saved-history
++application that preserves unrelated routes and future-only policy epochs
++outside the selected range. `validation/listener.py::_op_policy/_shadow` instead
++rebuilds all prior routes using the current policy; its transition says
++`scope: all_routes`. M1's independent-review record acknowledges that
++interpretation, but it does not supersede the approved product requirement.
++An unrelated route whose policy changed future-only can have its old effects
++rewritten by applying saved history to a different route. This needs a minimal
++mixed-policy, unrelated-route fixture and focused repair/review in 10 before
++the phone port treats that part of M1 as proven. No engine or fixture was changed
++in this specification task. Do not silently adopt all-routes semantics or label
++the required scoped regression as passed.
++
++Tool inventory: Python 3.13.14 runs. Oracle javapath exposes java.exe but its
++version command failed. No adb, Gradle or kotlinc command resolved; standard
++SDK/Studio/JDK locations checked were absent. `.gradle/caches/9.3.1` exists and
++`.gradle/android` contains FakeDependency.jar, neither proves a usable toolchain.
++No device was queried. Tool setup/build/device checks remain pending for 19.
++Official Kotlin/Compose/AGP/Media3 compatibility references were inspected;
++final compatible pins and command contracts are still to be compiled.
++
++### M2: decisions and specification compilation
++
++Kirill approved both recommendations on 2026-11-30 after the simple explanation:
++"for testing purposes your suggestions are fine for both". He wants the app as
++compact as practical, accepts the testing space at this stage and can transfer
++logs to his computer monthly. This approves long-term essential source facts,
++ordinary inactive diagnostic retention of 30 days OR 128 MiB, plus APK <=50 MiB,
++installed program <=150 MiB and ordinary data <=256 MiB at the named workload
++(artwork <=64 MiB). Prior NOT APPROVED passages above describe the earlier stage,
++not the current decision. The numeric targets are acceptance tests, not results.
++
++This explicitly supersedes the mobile unlimited-unsent-detail/250 MB soft-budget
++rules in 11/13 for ordinary inactive diagnostics only. Protect active queue
++dependencies, feedback/corrections and later study-protected evidence. Preserve
++source facts and membership/policy/identity operations needed for retrospective
++application. No upload or remote receipt is necessary for approved diagnostic
++expiry. Transferring an export alone still is not acknowledged contribution.
++Monthly copies may preserve full logs on the computer, but 128 MiB can expire
++phone detail earlier; this is not a promise of a month of complete replay.
++
++Current shuffle state can be small, per song/pool; compact historical source
++facts still grow slowly. Removing them after algorithm testing would change
++retrospective-history/debugging capabilities and needs a later explicit choice.
++The current approval does not remove saved-history reapplication.
++
++Draft outputs: [product specification](../../../specs/android-mvp.md) and
++[execution contracts](../../../specs/android-execution.md). Concrete 19-21 file,
++interface, build/test/export and handoff contracts are supplied. 26 stays deferred:
++its provider-specific command/config cannot truthfully exist before a provider
++decision, so its port/receipt/failure contract and amendment boundary are explicit.
++No product code, Android tooling, APK, phone data, signing material or cloud
++resource was created. The storage probe is a synthetic planning artifact only.
++
++Next: finish independent Standards/Spec review and document checks, then present
++the execution contract for Kirill's review. 19 still needs a separate request,
++approved 12 and the focused scoped-history repair recorded in 10.
++
++### M3: verification checkpoint and remaining review
++
++Document checks passed: 14 attributable files, 67 relative Markdown links,
++balanced fences, required R-CATALOG/R-QUEUE/R-PLAYER/R-HISTORY/R-SHUFFLE/
++R-FEEDBACK/R-EVIDENCE/R-DATA/R-RESOURCE coverage in both specs, no placeholder
++markers/new em dashes in those specs, and storage probe source SHA-256 matching
++its saved result. Git diff --check passed. These are specification checks, not
++app builds or device acceptance. Final self-review replaced the deprecated
++platform instrumentation runner proposal with pinned test-only AndroidX
++runner/core 1.7.0 and ext.junit 1.3.0 from official release documentation.
++Final repeat also verified three linked heading anchors and all component hashes
++in 26 portable fixture manifests. No source/fixture was modified or regenerated.
++Review of the explicit dependency graph found no cycle: 12 compiles the contract,
++10 supplies the scoped supplement, 19 consumes both, then 20/21; deferred 26 and
++later 22/27 are not prerequisites for the everyday player.
++
++The scoped-history defect was reproduced in memory without filesystem/store/
++network writes: sleep->All Songs full listen at logical time 1,030,000 ms;
++disable that route future-only, preserving last-listen 1,030,000; then change
++workout->favourites to partial with apply_history true. All Songs' unrelated
++last-listen became null. The emitted scope was all_routes. Expected: preserve
++the earlier All Songs effect. This confirms the focused prerequisite rather
++than relying only on code inspection. No production engine/fixture was changed.
++
++Independent review snapshot:
++`C:/Users/dream/AppData/Local/Temp/music-ticket12-review-dfoyi332` contains exact
++target files/hashes, tracked diff from the baseline and requirement snapshots.
++Both read-only Standards and Spec reviewers failed before findings with a service
++usage-limit error. Neither axis passed or produced a review. Required review is
++PENDING, not replaced by self-review. The AndroidX runner correction and this
++checkpoint postdate that snapshot and must be included in the next pinned target.
++The final self-review also clarified that history-only verification cannot audit
++discarded delivery intervals, and aligned the map's earlier sequencing paragraph
++with the focused scoped-history prerequisite. These edits also need review.
++
++Remaining: rerun independent review when available, correct any findings, obtain
++execution-contract review and resolve 12. Separately request the focused ticket-10
++repair before 19. No new ticket, product code, tool installation, APK, genuine
++data change, staging or commit. No user preference files were changed.
++
++## Resolution: 2026-11-30
++
++Resolved as a specification/planning task after the authorized compilation,
++Kirill's explicit approval of the remaining testing retention/size choices and
++independent review of the completed contract. No new product decision remains
++in 12. Its original required user participation was the resource/retention
++review; an additional blanket approval of settled technical compilation is not
++required. Implementation remains a separate request under this ticket's scope.
++
++Deliverables: specs/android-mvp.md, specs/android-execution.md, the measured
++synthetic storage probe and updated 19-21/26 briefs/map, with the focused 10
++prerequisite. No app implementation or genuine data change. No commit was made;
++the attributable worktree changes are the recoverable checkpoint at baseline
++020ef401f1dd663134d3d58cf76d986e6f4cb078.
++
++Independent full target:
++`C:/Users/dream/AppData/Local/Temp/music-ticket12-final-review-278vbtr0`.
++Standards passed with 0 blocking/0 advisory. Spec found SPEC-1: Windows
++powershell.exe -File cannot supply the promised array-valued -Tasks parameter.
++All three examples now directly invoke the script with an explicit @() array;
++the helper contract matches. A disposable receiver probe confirmed all four
++tracer task names arrive as distinct strings, then the probe was removed.
++Both axes independently rechecked immutable before/after correction hashes at
++`C:/Users/dream/AppData/Local/Temp/music-ticket12-review-recheck-r0ayk_u0`.
++SPEC-1 cleared with no introduced issue. Earlier usage-limit/pending-review
++notes above are historical and superseded by this completed review.
++
++Standards: 0 blocking, 0 advisory
++Spec: 0 blocking
++
++Final documentation-only status changes record the passed review; no substantive
++execution contract changed after recheck. Link/fence/anchor/fixture-hash/diff
++checks passed. Android setup/build, actual phone/resource/audio/backup checks
++and iOS feasibility remain pending with their named build-stage owners.
++
++Suggested next: request the focused ticket-10 scoped-history repair and its
++supplemental regression/review. After it passes, separately request 19. Neither
++step requires M2/the full campaign. No new ticket or further storage decision
++is needed to take that next step.
+diff --git a/.scratch/freshness-aware-shuffle/issues/13-define-observability-and-usage-event-contract.md b/.scratch/freshness-aware-shuffle/issues/13-define-observability-and-usage-event-contract.md
+index b997519..708be79 100644
+--- a/.scratch/freshness-aware-shuffle/issues/13-define-observability-and-usage-event-contract.md
++++ b/.scratch/freshness-aware-shuffle/issues/13-define-observability-and-usage-event-contract.md
+@@ -1,5 +1,17 @@
+ # Define the Observability and Usage-Event Contract
+ 
++**Mobile testing amendment, 2026-11-30 (approved by Kirill in 12):**
++[android-mvp section 8](../../../specs/android-mvp.md#8-approved-testing-retention-and-engineering-budgets-r-resource)
++supersedes this record's no-unsent-deletion/250 MB soft-budget mobile rule for
++ordinary inactive queue/checkpoint/decision detail. Expire after 30 days or at
++128 MiB, oldest complete inactive bundles first, without requiring upload.
++Keep essential original source/history-reapplication facts and input operations,
++current queue dependencies, feedback/corrections and study-protected evidence.
++Record compaction ranges/checksums and unavailable old-queue replay honestly.
++Windows retention is unchanged. Manual export/cable copy still is not receipt;
++future study/contribution policies require their named review. Historical text
++below does not override this scoped amendment.
++
+ Delivery lane: Planning: user participation
+ Readiness: complete; historical work, no action requested
+ User participation: No action requested; historical planning is complete
+diff --git a/.scratch/freshness-aware-shuffle/issues/19-build-android-tracer.md b/.scratch/freshness-aware-shuffle/issues/19-build-android-tracer.md
+index b7c4e33..d6315c3 100644
+--- a/.scratch/freshness-aware-shuffle/issues/19-build-android-tracer.md
++++ b/.scratch/freshness-aware-shuffle/issues/19-build-android-tracer.md
+@@ -4,8 +4,8 @@ Type: task
+ Status: open
+ Delivery lane: GLM execution
+ User participation: Named phone check if remote device tools are unavailable; no study
+-Readiness: blocked until approved 12 and passing 10.M1
+-Blocked by: 12, 10.M1
++Readiness: 12 resolved; blocked until supplemental scoped-history repair/review in 10
++Blocked by: 10.M1 scoped-history supplement
+ Produces: runnable Android build, verified export and first-device evidence
+ Next step: 20
+ 
+@@ -55,3 +55,22 @@ emulator. Do not take over foreground apps. If phone access is unavailable, mark
+ physical acceptance pending and provide the short named check. An emulator is
+ not proof of phone audio. Stop for a new permission/identity/product decision.
+ Next: 20 after the connected slice passes.
++
++## Ticket 12 execution contract
++
++Use [android-mvp/1](../../../specs/android-mvp.md) and
++[android-execution/1 sections 1-5 and 7](../../../specs/android-execution.md).
++These specify mobile/core, mobile/sharedUi and mobile/androidApp, compatible
++tool pins, tool setup, named interfaces, fixture hashes, testbed application ID,
++exact build/export-verifier commands and 19-tracer.md handoff artifacts.
++All mobile paths/commands are required future deliverables, not existing tools.
++12 is resolved after contract review. The historical M1 pass lacks the approved scoped
++saved-history case; the focused supplement in 10 is required before porting it.
++Do not silently port the all_routes interpretation. No new full campaign gate.
++
++First integrated milestone and checks are execution section 5's 19 contract;
++R-CATALOG/R-QUEUE/R-PLAYER/R-HISTORY/R-SHUFFLE/R-DATA checks are section 6.
++Preserve existing work. Scripted tests use only org.kirill.freshshuffle.testapp
++and isolated temporary/testbed epochs/media, never genuine stores or port 8765.
++Link the actual APK/report, record observed versus pending phone checks, and
++obtain a separate request before starting 20.
+diff --git a/.scratch/freshness-aware-shuffle/issues/20-build-everyday-android-player.md b/.scratch/freshness-aware-shuffle/issues/20-build-everyday-android-player.md
+index 0a5b4a0..e953c7d 100644
+--- a/.scratch/freshness-aware-shuffle/issues/20-build-everyday-android-player.md
++++ b/.scratch/freshness-aware-shuffle/issues/20-build-everyday-android-player.md
+@@ -58,3 +58,25 @@ trace to report storage growth and the effect of the approved retention policy.
+ Verify continued offline shuffle, restart, coverage and saved-history application
+ after compaction. A soft warning alone does not prove bounded storage. If a
+ feature conflicts with lightweight operation, return the tradeoff to 12/Kirill.
++
++## Ticket 12 execution contract
++
++Use [android-mvp/1](../../../specs/android-mvp.md) and
++[android-execution/1](../../../specs/android-execution.md), especially sections
++3-7. The 20 milestone supplies exact files, commands, generated media variants,
++one-year workload, compaction failure/recovery checks and 20-daily-player.md
++handoff. All mobile commands are deliverables to implement before use.
++
++Kirill approved the testing resource/retention proposals in 12 on 2026-11-30.
++Use the precise section 8 policy: preserve essential source facts/reapplication
++inputs, current queue dependencies, feedback and study-protected ranges; ordinary
++inactive detail expires at 30 days or 128 MiB without requiring upload. Verify
++after-prune history application and unavailable old full replay. Size targets:
++APK <=50 MiB, installed program <=150 MiB, ordinary data <=256 MiB at the defined
++10k/one-year workload including <=64 MiB artwork. Essential facts still grow;
++do not claim an all-time hard cap. The existing memory/latency/battery targets
++remain. Profile before proposing a budget or feature change.
++
++Automated writes target testbed only; use generated media/isolated stores and
++canonical-path checks. Never reset/uninstall the genuine app or touch Windows
++history. Section 6 names every real-phone row; absent observations stay pending.
+diff --git a/.scratch/freshness-aware-shuffle/issues/21-build-algorithm-options-and-feedback.md b/.scratch/freshness-aware-shuffle/issues/21-build-algorithm-options-and-feedback.md
+index bfe29f4..c1ecfa1 100644
+--- a/.scratch/freshness-aware-shuffle/issues/21-build-algorithm-options-and-feedback.md
++++ b/.scratch/freshness-aware-shuffle/issues/21-build-algorithm-options-and-feedback.md
+@@ -158,3 +158,24 @@ ask whether the song should show up less often. Kirill explicitly deferred it.
+ A future scope review must decide trigger, interruption/frequency limits and
+ explicit preference confirmation before implementation. Do not infer dislike or
+ automatically alter preference. No new ticket was created.
++
++## Ticket 12 execution contract
++
++Use [android-mvp/1](../../../specs/android-mvp.md) sections 4-8 and
++[android-execution/1](../../../specs/android-execution.md) sections 3-7 for exact
++paths/interfaces/commands, feedback context, exploration/1 fixtures, scoped
++history application, independent export and 21-options-feedback.md handoff.
++Four normal modes and diagnostic oldest-first require native own-rule checks;
++the selected later comparator stays pending until selected and proven, without
++making the full M2 campaign a gate for the initial tracer. The deck requirement
++in older wording is superseded by approved 18.
++
++Kirill approved 12's testing storage targets and bounded ordinary diagnostic
++retention on 2026-11-30. Export/health UI must distinguish retained original
++listening facts from expired old-queue replay. A valid history-only package may
++verify its retained facts, but cannot claim full replay of removed detail.
++Explain the 30-day OR 128 MiB policy; monthly cable copies are optional and may
++miss earlier cap-triggered expiry. No file copy automatically acknowledges a
++submission. Feedback context/corrections and active dependencies survive cleanup.
++All scripted playback/export tests target isolated testbed epochs/stores, not
++the genuine app. Full physical/cable checks stay pending until observed.
+diff --git a/.scratch/freshness-aware-shuffle/issues/26-build-private-test-data-contribution.md b/.scratch/freshness-aware-shuffle/issues/26-build-private-test-data-contribution.md
+index 1d482f2..bec10ae 100644
+--- a/.scratch/freshness-aware-shuffle/issues/26-build-private-test-data-contribution.md
++++ b/.scratch/freshness-aware-shuffle/issues/26-build-private-test-data-contribution.md
+@@ -36,8 +36,10 @@ or use missing credentials as permission to choose another destination.
+   before acknowledging. Retry idempotently after interruption/timeouts.
+ - Never upload automatically or block audio on network/provider failure. Do not
+   ship privileged server credentials in the APK.
+-- Apply 13's 250 MB soft budget and acknowledged-only compaction. Never delete
+-  unsent data or state needed for history, coverage, preferences and active queue.
++- Apply the approved 12 retention policy: ordinary inactive diagnostic detail may
++  expire at 30 days or 128 MiB without receipt. Preserve essential source facts,
++  coverage/preferences, feedback, active dependencies and protected study evidence.
++  Do not mark expired ranges sent or hide missing prerequisite replay detail.
+ - Check offline, consent/cancel, empty send, repeat send, duplicate/bad/partial
+   receipt, retry and export/replay after compaction.
+ 
+@@ -54,3 +56,14 @@ verified-receipt compaction with manual export, offline solo use, essential
+ listening facts and missing replay detail. Do not treat optional contribution as
+ a prerequisite for controlling phone storage. No provider or upload is approved
+ by this note.
++
++## Ticket 12 deferred execution boundary
++
++Use [android-mvp/1](../../../specs/android-mvp.md) sections 7-8 and
++[android-execution/1](../../../specs/android-execution.md) sections 3 and 5's 26
++contract. Named future files: core ports/ContributionTransport.kt and Android
++transfer/{ContributionClient,ReceiptStore}.kt. The manifest/receipt/idempotency/
++retry/failure contracts are concrete; provider-specific config and commands
++remain intentionally blocked until 11 chooses a free private path and rollout.
++Amend this brief then; do not pretend it is ready for provider implementation.
++No new provider, credentials, upload or test destination was created in 12.
+diff --git a/.scratch/freshness-aware-shuffle/map.md b/.scratch/freshness-aware-shuffle/map.md
+index 50ea771..4192162 100644
+--- a/.scratch/freshness-aware-shuffle/map.md
++++ b/.scratch/freshness-aware-shuffle/map.md
+@@ -2,7 +2,7 @@
+ 
+ Label: wayfinder:map
+ Updated: 2026-11-30
+-Current stage: 10.M1 passed and reviewed on 2026-11-30 (uncommitted); 12 ready; 19 waits on approved 12
++Current stage: 12 resolved after independent review; focused 10 scoped-history repair precedes 19
+ 
+ ## Destination
+ 
+@@ -57,9 +57,9 @@ without first telling Kirill. Suggest the next step when closing a ticket.
+ | Ticket | Work | Lane | Readiness / prerequisite |
+ | --- | --- | --- | --- |
+ | [18](issues/18-plan-automated-validation.md) | Exact experiments and evidence measures | Planning: user participation | Resolved: [scoped contract approved](../../specs/automated-validation-snapshot.md),2026-11-30 |
+-| [12](issues/12-write-mvp-spec-and-plan.md) | Review phone resource/retention policy; compile mobile spec and GLM briefs | Planning: user participation, then GLM execution | 11/18 resolved; ready for resource/retention review and spec preparation |
+-| [10](issues/10-run-real-library-validation.md) | Automated correctness and quantitative comparisons | GLM execution | M1 passed 2026-11-30; M2 waits for a separate request and the controls' own-rule checks |
+-| [19](issues/19-build-android-tracer.md) | First connected Android slice | GLM execution | Approved 12; 10.M1 has passed |
++| [12](issues/12-write-mvp-spec-and-plan.md) | Phone spec and build briefs | Planning: user participation, then GLM execution | Resolved: approved decisions compiled; independent review passed |
++| [10](issues/10-run-real-library-validation.md) | Automated correctness and quantitative comparisons | GLM execution | Historical M1 pass; scoped-history repair/review supplement required before 19; M2 separate |
++| [19](issues/19-build-android-tracer.md) | First connected Android slice | GLM execution | 12 resolved; waits for supplemental scoped-history repair/review in 10 |
+ | [20](issues/20-build-everyday-android-player.md) | Useful offline daily player | GLM execution | 19 |
+ | [21](issues/21-build-algorithm-options-and-feedback.md) | Mode options, optional feedback, evidence page | GLM execution | 20 and approved 12 |
+ | [22](issues/22-plan-phone-listening-study.md) | Choose a meaningful, non-intrusive formal study process | Planning: user participation | Review usable 20/21 first |
+@@ -71,7 +71,8 @@ without first telling Kirill. Suggest the next step when closing a ticket.
+ | [26](issues/26-build-private-test-data-contribution.md) | Direct private contribution for testers | GLM execution | Provider/rollout in 11; approved 12; exports from 21 |
+ 
+ 11 and18 are resolved. On separate requests,12 prepares mobile build contracts
+-and10.M1 checks shared correctness/replay. Once 10.M1 passes, 19-21 can
++and10.M1 checks shared correctness/replay. Once the approved contract and the
++focused scoped-history supplement to the historical 10.M1 pass are ready, 19-21 can
+ build the app while the remaining campaign is a separate workstream. No automatic
+ parallel agent delegation is implied. Full quantitative results are needed for
+ formal launch in 28. Ticket numbers identify work; they are not execution order.
+@@ -205,3 +206,31 @@ Closure update,2026-11-30: Kirill approved and closed18. Its exact scoped M1/
+ snapshot contract and stop limits are accepted. Suggested next:10.M1;12 can
+ prepare the phone specification. Actual passing M1 still gates19. No execution
+ started and no new ticket was added.
++
++## Ticket 12 specification checkpoint: 2026-11-30
++
++Kirill approved the testing size targets and ordinary diagnostic retention:
++30 days OR 128 MiB, preserving essential source facts/reapplication inputs,
++active queue dependencies, feedback and protected study evidence. This supersedes
++the earlier mobile 250 MB soft budget/unlimited unsent-detail rule; no upload
++is needed to control ordinary diagnostics. Essential facts still grow and the
++one-year data target is not a forever hard cap. Monthly cable copies are optional;
++copied exports are not automatically acknowledged contribution or proven backup.
++
++Review drafts: [Android product specification](../../specs/android-mvp.md) and
++[build contracts](../../specs/android-execution.md). 19-21 have exact planned
++paths/interfaces/commands/checks; 26's provider-specific execution stays deferred.
++No app, iOS build, upload or new ticket was created. Hardware checks stay pending.
++
++12 found an uncovered scoped saved-history mismatch in the committed M1 engine.
++The historical pass remains recorded, but a focused repair/fixture/review in 10
++must preserve unrelated routes and past future-only policy epochs before 19
++ports the behavior. This is not a demand to run M2/the full campaign. Next: review
++12's execution contract and separately request the focused 10 repair.
++
++Closure: 12 is resolved after required user choices and independent Standards/
++Spec review passed. The specification and execution contract above are reviewed
++deliverables, not pending drafts. A Windows task-array command defect was fixed
++and independently rechecked. No app was built. Next: a separate request for the
++focused ticket-10 repair, then 19. No further product/storage choice or new ticket
++is required for that repair.
+diff --git a/README.md b/README.md
+index e81b0d1..4e48b23 100644
+--- a/README.md
++++ b/README.md
+@@ -106,3 +106,9 @@ See [the current project map](.scratch/freshness-aware-shuffle/map.md) and
+ [the ticket review and confirmed decisions](.scratch/freshness-aware-shuffle/ticket-redesign-20261129.md).
+ Tickets distinguish planning that needs user input, GLM execution and actual
+ user listening. No Android app has been implemented yet.
++
++Ticket 12's [Android specification](specs/android-mvp.md) and
++[build contracts](specs/android-execution.md) passed independent review. Ticket 12
++is resolved; testing storage/size targets are approved. No Android build or device result exists yet.
++The handoff audit also records a focused saved-history routing repair needed in
++10 before the Android port. The full comparison campaign remains separate.

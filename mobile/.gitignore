@@ -1,0 +1,15 @@
+# Machine-specific toolchain, caches and downloaded archives (bootstrap.ps1).
+.local/
+
+# Build outputs, generated evidence and reports (android-execution/1 section 7).
+build/
+
+# Gradle and Kotlin build state.
+.gradle/
+.kotlin/
+**/build/
+
+# Machine-local SDK location and IDE state. Never commit these.
+local.properties
+.idea/
+*.iml

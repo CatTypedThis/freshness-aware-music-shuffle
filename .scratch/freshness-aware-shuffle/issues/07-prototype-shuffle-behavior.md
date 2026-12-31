@@ -1,9 +1,21 @@
 # Prototype Candidate Shuffle Behavior
 
+Delivery lane: Planning: user participation
+Readiness: complete; historical work, no action requested
+User participation: No action requested; historical planning is complete
+
 Type: prototype
 Status: resolved
 Claimed by: Codex
 Blocked by: 05, 06
+
+## Current product requirement: 2026-11-29
+
+Kirill requires algorithm options in the Android app. Preserve A/B/fresh uniform
+and the approved additional modes. A final default is not permission to remove
+the selector. Normal mode changes still arm the next explicit Shuffle. The older
+possible-removal discussion below is superseded by this requirement; mobile
+roster/placement belongs to 11 and implementation to 21.
 
 ## Question
 

@@ -147,6 +147,66 @@ audio {
   display: block;
 }
 
+/* Listening-progress meter. This is a SEPARATE indicator below the audio
+   controls — not a second audio bar. It has its own labelled header and
+   container so it can never be misread as the player shrinking. */
+.exposure-meter {
+  margin-top: 14px;
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 1px solid var(--surface-2);
+  border-radius: var(--radius);
+}
+.exposure-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+.exposure-title {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-dim);
+}
+.exposure-status {
+  font-size: 11px;
+  color: var(--warn);
+  font-weight: 600;
+}
+.exposure-status.listened { color: #81c784; }
+.exposure-track {
+  position: relative;
+  height: 10px;
+  background: var(--surface-2);
+  border-radius: 5px;
+}
+.exposure-fill {
+  position: absolute;
+  top: 0; left: 0; bottom: 0;
+  background: var(--warn);
+  border-radius: 5px;
+  width: 0%;
+  transition: width 0.3s ease;
+}
+.exposure-fill.listened { background: #81c784; }
+.exposure-threshold {
+  position: absolute;
+  top: -4px; bottom: -4px;
+  width: 2px;
+  background: var(--text);
+  left: 0%;
+  border-radius: 1px;
+}
+.exposure-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
 /* --- Preference buttons --- */
 .np-pref { margin-top: 16px; }
 .pref-label { font-size: 12px; color: var(--text-dim); }

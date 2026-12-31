@@ -1,5 +1,9 @@
 # Prototype the Player and Queue Experience
 
+Delivery lane: Planning: user participation
+Readiness: complete; historical work, no action requested
+User participation: No action requested; historical planning is complete
+
 Type: prototype
 Status: resolved
 Claimed by: Codex

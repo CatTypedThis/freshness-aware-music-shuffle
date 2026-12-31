@@ -1,0 +1,767 @@
+{
+  "date": "2026-11-30",
+  "scope": "existing-v1-pure-generation synthetic-cost-probe, not correctness/quality or v2 campaign",
+  "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "elapsed_wall_seconds": 10.48591260000103,
+  "source_sha256": {
+    "shuffle.py": "90bae6453c29a6b0892ea289de1ad9c0a6032e1a25e14cf2638a3ad423b9df3e",
+    "listening.py": "c2ca78bad6d3944f21afd40f2a4f88ef269a11566b356f98413c9702e2de7e25"
+  },
+  "rows": [
+    {
+      "n": 2429,
+      "history": "cold",
+      "method": "candidate_b",
+      "algorithm_version": "cov-random-slots/v1",
+      "wall_seconds": [
+        0.05696680000255583,
+        0.06282220000139205,
+        0.06440709999878891
+      ],
+      "cpu_seconds": [
+        0.0625,
+        0.078125,
+        0.078125
+      ],
+      "median_wall_seconds": 0.06282220000139205,
+      "median_cpu_seconds": 0.078125,
+      "encode_seconds": [
+        0.007411699996737298,
+        0.0105831999971997,
+        0.007296000003407244
+      ],
+      "queue_json_bytes": [
+        567499,
+        567494,
+        567495
+      ],
+      "queue_zlib_bytes": [
+        22475,
+        22439,
+        22522
+      ],
+      "peak_working_set_bytes": null,
+      "unique_full_queue": true,
+      "memory_measurement_status": "unavailable: Windows counter call was not validated; zero is not a measured memory value"
+    },
+    {
+      "n": 2429,
+      "history": "cold",
+      "method": "candidate_a",
+      "algorithm_version": "cov-adaptive-guard/v1",
+      "wall_seconds": [
+        0.05901310000626836,
+        0.054703399997379165,
+        0.05531170000176644
+      ],
+      "cpu_seconds": [
+        0.0625,
+        0.046875,
+        0.046875
+      ],
+      "median_wall_seconds": 0.05531170000176644,
+      "median_cpu_seconds": 0.046875,
+      "encode_seconds": [
+        0.007550499998615123,
+        0.007882000005338341,
+        0.007221299994853325
+      ],
+      "queue_json_bytes": [
+        567509,
+        567505,
+        567497
+      ],
+      "queue_zlib_bytes": [
+        22506,
+        22431,
+        22431
+      ],
+      "peak_working_set_bytes": null,
+      "unique_full_queue": true,
+      "memory_measurement_status": "unavailable: Windows counter call was not validated; zero is not a measured memory value"
+    },
+    {
+      "n": 2429,
+      "history": "cold",
+      "method": "weights_only",
+      "algorithm_version": "weights-only/v1",
+      "wall_seconds": [
+        0.05732339999667602,
+        0.05482589999883203,
+        0.05666170000040438
+      ],
+      "cpu_seconds": [
+        0.0625,
+        0.046875,
+        0.046875
+      ],
+      "median_wall_seconds": 0.05666170000040438,
+      "median_cpu_seconds": 0.046875,
+      "encode_seconds": [
+        0.007216199999675155,
+        0.007090400002198294,
+        0.007119000001694076
+      ],
+      "queue_json_bytes": [
+        567504,
+        567500,
+        567492
+      ],
+      "queue_zlib_bytes": [
+        22485,
+        22413,
+        22411
+      ],
+      "peak_working_set_bytes": null,
+      "unique_full_queue": true,
+      "memory_measurement_status": "unavailable: Windows counter call was not validated; zero is not a measured memory value"
+    },
+    {
+      "n": 2429,
+      "history": "cold",
+      "method": "fresh_uniform",
+      "algorithm_version": "fresh-uniform/v1",
+      "wall_seconds": [
+        0.008636999998998363,
+        0.006389900001522619,
+        0.00513160000264179
+      ],
+      "cpu_seconds": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "median_wall_seconds": 0.006389900001522619,
+      "median_cpu_seconds": 0.0,
+      "encode_seconds": [
+        0.008038399995712098,
+        0.0074610000010579824,
+        0.007666500001505483
+      ],
+      "queue_json_bytes": [
+        567512,
+        567512,
+        567512
+      ],
+      "queue_zlib_bytes": [
+        22401,
+        22366,
+        22396
+      ],
+      "peak_working_set_bytes": null,
+      "unique_full_queue": true,
+      "memory_measurement_status": "unavailable: Windows counter call was not validated; zero is not a measured memory value"
+    },
+    {
+      "n": 2429,
+      "history": "cold",
+      "method": "oldest_first",
+      "algorithm_version": "oldest-first/v1",
+      "wall_seconds": [
+        0.028638399999181274,
+        0.026781600005051587,
+        0.029193900001700968
+      ],
+      "cpu_seconds": [
+        0.03125,
+        0.03125,
+        0.03125
+      ],
+      "median_wall_seconds": 0.028638399999181274,
+      "median_cpu_seconds": 0.03125,
+      "encode_seconds": [
+        0.007793899996613618,
+        0.007663299998966977,
+        0.007692999999562744
+      ],
+      "queue_json_bytes": [
+        567510,
+        567510,
+        567510
+      ],
+      "queue_zlib_bytes": [
+        22340,
+        22317,
+        22302
+      ],
+      "peak_working_set_bytes": null,
+      "unique_full_queue": true,
+      "memory_measurement_status": "unavailable: Windows counter call was not validated; zero is not a measured memory value"
+    },
+    {
+      "n": 2429,
+      "history": "mature",
+      "method": "candidate_b",
+      "algorithm_version": "cov-random-slots/v1",
+      "wall_seconds": [
+        0.06409020000137389,
+        0.0648187999977381,
+        0.06877670000540093
+      ],
+      "cpu_seconds": [
+        0.0625,
+        0.0625,
+        0.0625
+      ],
+      "median_wall_seconds": 0.0648187999977381,
+      "median_cpu_seconds": 0.0625,
+      "encode_seconds": [
+        0.007827300003555138,
+        0.007601100005558692,
+        0.009269300004234537
+      ],
+      "queue_json_bytes": [
+        569585,
+        569461,
+        569524
+      ],
+      "queue_zlib_bytes": [
+        24303,
+        24230,
+        24240
+      ],
+      "peak_working_set_bytes": null,
+      "unique_full_queue": true,
+      "memory_measurement_status": "unavailable: Windows counter call was not validated; zero is not a measured memory value"
+    },
+    {
+      "n": 2429,
+      "history": "mature",
+      "method": "candidate_a",
+      "algorithm_version": "cov-adaptive-guard/v1",
+      "wall_seconds": [
+        0.06284070000401698,
+        0.055499899994174484,
+        0.057338399994478095
+      ],
+      "cpu_seconds": [
+        0.0625,
+        0.0625,
+        0.046875
+      ],
+      "median_wall_seconds": 0.057338399994478095,
+      "median_cpu_seconds": 0.0625,
+      "encode_seconds": [
+        0.007770000003802124,
+        0.007080399998812936,
+        0.00753400000394322
+      ],
+      "queue_json_bytes": [
+        569317,
+        569092,
+        569111
+      ],
+      "queue_zlib_bytes": [
+        24202,
+        24105,
+        24118
+      ],
+      "peak_working_set_bytes": null,
+      "unique_full_queue": true,
+      "memory_measurement_status": "unavailable: Windows counter call was not validated; zero is not a measured memory value"
+    },
+    {
+      "n": 2429,
+      "history": "mature",
+      "method": "weights_only",
+      "algorithm_version": "weights-only/v1",
+      "wall_seconds": [
+        0.06183170000440441,
+        0.06280609999521403,
+        0.06577399999514455
+      ],
+      "cpu_seconds": [
+        0.0625,
+        0.0625,
+        0.0625
+      ],
+      "median_wall_seconds": 0.06280609999521403,
+      "median_cpu_seconds": 0.0625,
+      "encode_seconds": [
+        0.009788100003788713,
+        0.007746700001007412,
+        0.009504300003754906
+      ],
+      "queue_json_bytes": [
+        569122,
+        569087,
+        569106
+      ],
+      "queue_zlib_bytes": [
+        24088,
+        24085,
+        24099
+      ],
+      "peak_working_set_bytes": null,
+      "unique_full_queue": true,
+      "memory_measurement_status": "unavailable: Windows counter call was not validated; zero is not a measured memory value"
+    },
+    {
+      "n": 2429,
+      "history": "mature",
+      "method": "fresh_uniform",
+      "algorithm_version": "fresh-uniform/v1",
+      "wall_seconds": [
+        0.007508199996664189,
+        0.005569599998125341,
+        0.005963899995549582
+      ],
+      "cpu_seconds": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "median_wall_seconds": 0.005963899995549582,
+      "median_cpu_seconds": 0.0,
+      "encode_seconds": [
+        0.007938700000522658,
+        0.007883899997978006,
+        0.009255999997549225
+      ],
+      "queue_json_bytes": [
+        569131,
+        569131,
+        569131
+      ],
+      "queue_zlib_bytes": [
+        23915,
+        23868,
+        23874
+      ],
+      "peak_working_set_bytes": null,
+      "unique_full_queue": true,
+      "memory_measurement_status": "unavailable: Windows counter call was not validated; zero is not a measured memory value"
+    },
+    {
+      "n": 2429,
+      "history": "mature",
+      "method": "oldest_first",
+      "algorithm_version": "oldest-first/v1",
+      "wall_seconds": [
+        0.02877979999902891,
+        0.027760199998738244,
+        0.02707850000297185
+      ],
+      "cpu_seconds": [
+        0.03125,
+        0.03125,
+        0.015625
+      ],
+      "median_wall_seconds": 0.027760199998738244,
+      "median_cpu_seconds": 0.03125,
+      "encode_seconds": [
+        0.007990300000528805,
+        0.008342600005562417,
+        0.007395399996312335
+      ],
+      "queue_json_bytes": [
+        569129,
+        569129,
+        569129
+      ],
+      "queue_zlib_bytes": [
+        21433,
+        21387,
+        21478
+      ],
+      "peak_working_set_bytes": null,
+      "unique_full_queue": true,
+      "memory_measurement_status": "unavailable: Windows counter call was not validated; zero is not a measured memory value"
+    },
+    {
+      "n": 10000,
+      "history": "cold",
+      "method": "candidate_b",
+      "algorithm_version": "cov-random-slots/v1",
+      "wall_seconds": [
+        0.2312311999994563,
+        0.23581240000203252,
+        0.230812199995853
+      ],
+      "cpu_seconds": [
+        0.234375,
+        0.21875,
+        0.234375
+      ],
+      "median_wall_seconds": 0.2312311999994563,
+      "median_cpu_seconds": 0.234375,
+      "encode_seconds": [
+        0.031195999996270984,
+        0.03252500000235159,
+        0.0466697000010754
+      ],
+      "queue_json_bytes": [
+        2339103,
+        2339095,
+        2339107
+      ],
+      "queue_zlib_bytes": [
+        89919,
+        89873,
+        89826
+      ],
+      "peak_working_set_bytes": null,
+      "unique_full_queue": true,
+      "memory_measurement_status": "unavailable: Windows counter call was not validated; zero is not a measured memory value"
+    },
+    {
+      "n": 10000,
+      "history": "cold",
+      "method": "candidate_a",
+      "algorithm_version": "cov-adaptive-guard/v1",
+      "wall_seconds": [
+        0.2913916999968933,
+        0.25775469999643974,
+        0.24711139999999432
+      ],
+      "cpu_seconds": [
+        0.296875,
+        0.234375,
+        0.25
+      ],
+      "median_wall_seconds": 0.25775469999643974,
+      "median_cpu_seconds": 0.25,
+      "encode_seconds": [
+        0.03904280000278959,
+        0.03212379999604309,
+        0.03555120000237366
+      ],
+      "queue_json_bytes": [
+        2339105,
+        2339098,
+        2339109
+      ],
+      "queue_zlib_bytes": [
+        89910,
+        89851,
+        89762
+      ],
+      "peak_working_set_bytes": null,
+      "unique_full_queue": true,
+      "memory_measurement_status": "unavailable: Windows counter call was not validated; zero is not a measured memory value"
+    },
+    {
+      "n": 10000,
+      "history": "cold",
+      "method": "weights_only",
+      "algorithm_version": "weights-only/v1",
+      "wall_seconds": [
+        0.24419180000404594,
+        0.24669229999562958,
+        0.23416739999811398
+      ],
+      "cpu_seconds": [
+        0.21875,
+        0.25,
+        0.234375
+      ],
+      "median_wall_seconds": 0.24419180000404594,
+      "median_cpu_seconds": 0.234375,
+      "encode_seconds": [
+        0.03100290000293171,
+        0.031111399999645073,
+        0.030628799999249168
+      ],
+      "queue_json_bytes": [
+        2339100,
+        2339093,
+        2339104
+      ],
+      "queue_zlib_bytes": [
+        89883,
+        89826,
+        89730
+      ],
+      "peak_working_set_bytes": null,
+      "unique_full_queue": true,
+      "memory_measurement_status": "unavailable: Windows counter call was not validated; zero is not a measured memory value"
+    },
+    {
+      "n": 10000,
+      "history": "cold",
+      "method": "fresh_uniform",
+      "algorithm_version": "fresh-uniform/v1",
+      "wall_seconds": [
+        0.024249900001450442,
+        0.024830299997120164,
+        0.024053499997535255
+      ],
+      "cpu_seconds": [
+        0.03125,
+        0.03125,
+        0.03125
+      ],
+      "median_wall_seconds": 0.024249900001450442,
+      "median_cpu_seconds": 0.03125,
+      "encode_seconds": [
+        0.03416270000161603,
+        0.03469109999423381,
+        0.03044699999736622
+      ],
+      "queue_json_bytes": [
+        2339127,
+        2339127,
+        2339127
+      ],
+      "queue_zlib_bytes": [
+        89669,
+        89597,
+        89468
+      ],
+      "peak_working_set_bytes": null,
+      "unique_full_queue": true,
+      "memory_measurement_status": "unavailable: Windows counter call was not validated; zero is not a measured memory value"
+    },
+    {
+      "n": 10000,
+      "history": "cold",
+      "method": "oldest_first",
+      "algorithm_version": "oldest-first/v1",
+      "wall_seconds": [
+        0.11081489999924088,
+        0.11085820000153035,
+        0.12798900000052527
+      ],
+      "cpu_seconds": [
+        0.109375,
+        0.109375,
+        0.125
+      ],
+      "median_wall_seconds": 0.11085820000153035,
+      "median_cpu_seconds": 0.109375,
+      "encode_seconds": [
+        0.03242360000149347,
+        0.03248949999397155,
+        0.03315419999853475
+      ],
+      "queue_json_bytes": [
+        2339125,
+        2339125,
+        2339125
+      ],
+      "queue_zlib_bytes": [
+        89568,
+        89532,
+        89491
+      ],
+      "peak_working_set_bytes": null,
+      "unique_full_queue": true,
+      "memory_measurement_status": "unavailable: Windows counter call was not validated; zero is not a measured memory value"
+    },
+    {
+      "n": 10000,
+      "history": "mature",
+      "method": "candidate_b",
+      "algorithm_version": "cov-random-slots/v1",
+      "wall_seconds": [
+        0.2498976999995648,
+        0.24791389999882085,
+        0.25021940000442555
+      ],
+      "cpu_seconds": [
+        0.25,
+        0.25,
+        0.25
+      ],
+      "median_wall_seconds": 0.2498976999995648,
+      "median_cpu_seconds": 0.25,
+      "encode_seconds": [
+        0.03131810000195401,
+        0.03167070000199601,
+        0.03169780000462197
+      ],
+      "queue_json_bytes": [
+        2346278,
+        2346094,
+        2346238
+      ],
+      "queue_zlib_bytes": [
+        97053,
+        97018,
+        97123
+      ],
+      "peak_working_set_bytes": null,
+      "unique_full_queue": true,
+      "memory_measurement_status": "unavailable: Windows counter call was not validated; zero is not a measured memory value"
+    },
+    {
+      "n": 10000,
+      "history": "mature",
+      "method": "candidate_a",
+      "algorithm_version": "cov-adaptive-guard/v1",
+      "wall_seconds": [
+        0.2419584000017494,
+        0.24576340000203345,
+        0.24525619999621995
+      ],
+      "cpu_seconds": [
+        0.21875,
+        0.25,
+        0.234375
+      ],
+      "median_wall_seconds": 0.24525619999621995,
+      "median_cpu_seconds": 0.234375,
+      "encode_seconds": [
+        0.03119400000286987,
+        0.030687399994349107,
+        0.03041769999981625
+      ],
+      "queue_json_bytes": [
+        2345770,
+        2345793,
+        2345755
+      ],
+      "queue_zlib_bytes": [
+        96797,
+        96910,
+        96903
+      ],
+      "peak_working_set_bytes": null,
+      "unique_full_queue": true,
+      "memory_measurement_status": "unavailable: Windows counter call was not validated; zero is not a measured memory value"
+    },
+    {
+      "n": 10000,
+      "history": "mature",
+      "method": "weights_only",
+      "algorithm_version": "weights-only/v1",
+      "wall_seconds": [
+        0.2475823999993736,
+        0.24747420000494458,
+        0.24541239999962272
+      ],
+      "cpu_seconds": [
+        0.234375,
+        0.25,
+        0.25
+      ],
+      "median_wall_seconds": 0.24747420000494458,
+      "median_cpu_seconds": 0.25,
+      "encode_seconds": [
+        0.030871800001477823,
+        0.0311818000045605,
+        0.03179879999515833
+      ],
+      "queue_json_bytes": [
+        2345765,
+        2345740,
+        2345750
+      ],
+      "queue_zlib_bytes": [
+        96767,
+        96881,
+        96891
+      ],
+      "peak_working_set_bytes": null,
+      "unique_full_queue": true,
+      "memory_measurement_status": "unavailable: Windows counter call was not validated; zero is not a measured memory value"
+    },
+    {
+      "n": 10000,
+      "history": "mature",
+      "method": "fresh_uniform",
+      "algorithm_version": "fresh-uniform/v1",
+      "wall_seconds": [
+        0.025200100004440174,
+        0.023878900006820913,
+        0.027185800005099736
+      ],
+      "cpu_seconds": [
+        0.03125,
+        0.015625,
+        0.03125
+      ],
+      "median_wall_seconds": 0.025200100004440174,
+      "median_cpu_seconds": 0.03125,
+      "encode_seconds": [
+        0.03252329999668291,
+        0.03334449999965727,
+        0.03302620000613388
+      ],
+      "queue_json_bytes": [
+        2345793,
+        2345793,
+        2345793
+      ],
+      "queue_zlib_bytes": [
+        96379,
+        96404,
+        96273
+      ],
+      "peak_working_set_bytes": null,
+      "unique_full_queue": true,
+      "memory_measurement_status": "unavailable: Windows counter call was not validated; zero is not a measured memory value"
+    },
+    {
+      "n": 10000,
+      "history": "mature",
+      "method": "oldest_first",
+      "algorithm_version": "oldest-first/v1",
+      "wall_seconds": [
+        0.11994769999728305,
+        0.11573739999585086,
+        0.11647879999509314
+      ],
+      "cpu_seconds": [
+        0.125,
+        0.109375,
+        0.125
+      ],
+      "median_wall_seconds": 0.11647879999509314,
+      "median_cpu_seconds": 0.125,
+      "encode_seconds": [
+        0.033559299998159986,
+        0.03813369999988936,
+        0.03293200000189245
+      ],
+      "queue_json_bytes": [
+        2345791,
+        2345791,
+        2345791
+      ],
+      "queue_zlib_bytes": [
+        80220,
+        80311,
+        80260
+      ],
+      "peak_working_set_bytes": null,
+      "unique_full_queue": true,
+      "memory_measurement_status": "unavailable: Windows counter call was not validated; zero is not a measured memory value"
+    }
+  ],
+  "unmeasured": [],
+  "limits": {
+    "aggregate_wall_seconds": 45,
+    "per_case_timeout_seconds": 8,
+    "repetitions": 3
+  },
+  "isolation": "Only shuffle/listening imported with bytecode disabled; in-memory synthetic state; no server, real library, AppState, journal or genuine stores opened.",
+  "synthetic_fixture": {
+    "track_ids": "t + index as5digits",
+    "artist": "a + floor(index/10)",
+    "album": "b + floor(index/5)",
+    "duration_seconds": "180 + index mod121",
+    "preference": "favorite if index mod20 ==0 else neutral",
+    "now_monotonic": 10000000,
+    "generation_seeds": [
+      100,
+      101,
+      102
+    ],
+    "cold": "empty LibraryListening",
+    "mature": {
+      "last_listen_monotonic": "now - (index mod40)*86400",
+      "listens_ago": "index mod120",
+      "coverage_open": "index mod3 ==0",
+      "is_listened": "index mod3 !=0"
+    }
+  },
+  "hardware": {
+    "cpu": "Intel Core i5-12400F",
+    "physical_cores": 6,
+    "logical_processors": 12,
+    "total_ram_gib": 31.9,
+    "drive_g_free_gib_at_probe": 210.6
+  }
+}

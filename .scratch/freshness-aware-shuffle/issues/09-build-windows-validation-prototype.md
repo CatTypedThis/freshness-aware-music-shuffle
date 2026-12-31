@@ -1,8 +1,19 @@
 # Build the Windows Validation Prototype
 
+Delivery lane: GLM execution
+Readiness: complete; historical work, no action requested
+User participation: No action requested; execution is complete
+
 Type: task
 Status: resolved
 Blocked by: 04, 07, 08, 13
+
+## Current use after the 2026-11-29 redesign
+
+This remains a completed Windows instrument. It is not the phone product or a
+requirement to listen on Windows. Ticket 10 now owns automated experiments; 19-21
+build the useful Android app. Future phone study work is 22/27/28/23/24. Historical
+implementation claims below are not evidence that a validation gate passed.
 
 ## Question
 
@@ -81,6 +92,6 @@ headlessly against the real library. See `prototype/README.md`.
 
 This ticket built the evidence-capturing instrument; it did not run the
 three-gate validation study itself. That is
-[Run Real-Library Validation](10-run-real-library-validation.md), which this
+[Run Real-Library Validation](https://github.com/CatTypedThis/freshness-aware-music-shuffle/issues/1), which this
 prototype now unblocks. The prototype is a throwaway validation tool, not the
 production mobile app.

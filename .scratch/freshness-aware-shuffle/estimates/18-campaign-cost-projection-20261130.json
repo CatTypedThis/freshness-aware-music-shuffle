@@ -1,0 +1,1130 @@
+{
+  "date": "2026-11-30",
+  "basis": "Existing v1 measured median generator speed/queue JSON sizes; extrapolation, not actual v2 campaign timing. v2 optimization or different evidence encoding may change costs. Not a measured lower bound for future code.",
+  "assumptions": [
+    "12N scored full qualifying listens per trajectory",
+    "mature branch includes additional3N warmup",
+    "normal shuffle each L=5/20/50/100; frequent each5",
+    "both core library families:48scenarios each",
+    "three preferred shares; all core scenarios use same library size2429",
+    "15 settings per A or B after eliminating full/source-only duplicates in single-source worlds; 1 means default only",
+    "each generated queue retained once with current full position evidence; per-queue zlib measured, no dedup across chunks claimed",
+    "mature warmup/scoring each start a fresh queue:ceil(3N/d)+ceil(12N/d)",
+    "15-config rows assume every config runs on all seeds; actual holdout only needs Pareto finalists, so use phase-aware examples below, not this as unavoidable campaign cost"
+  ],
+  "projections": [
+    {
+      "core_total_seeds": 200,
+      "settings_per_construction_after_claim_policy_reuse": 1,
+      "scope": "synthetic+real-shape core only; A/B only; no controls, robustness, setup, probes, event journal, bootstrap, encoding, file I/O, failures or rebuilds",
+      "queue_generations": 170016000,
+      "generation_hours_at_existing_v1_wall_medians": 2842.3168312976964,
+      "generation_single_worker_days": 118.42986797073735,
+      "queue_json_TB_decimal": 96.655755234,
+      "queue_zlib_TB_decimal": 3.9804016848,
+      "breakdown": [
+        {
+          "history": "cold",
+          "L": 5,
+          "frequency": "normal",
+          "method": "candidate_a",
+          "queues": 6996000,
+          "generation_seconds": 386960.653212358
+        },
+        {
+          "history": "cold",
+          "L": 5,
+          "frequency": "normal",
+          "method": "candidate_b",
+          "queues": 6996000,
+          "generation_seconds": 439504.11120973877
+        },
+        {
+          "history": "cold",
+          "L": 5,
+          "frequency": "frequent",
+          "method": "candidate_a",
+          "queues": 6996000,
+          "generation_seconds": 386960.653212358
+        },
+        {
+          "history": "cold",
+          "L": 5,
+          "frequency": "frequent",
+          "method": "candidate_b",
+          "queues": 6996000,
+          "generation_seconds": 439504.11120973877
+        },
+        {
+          "history": "cold",
+          "L": 20,
+          "frequency": "normal",
+          "method": "candidate_a",
+          "queues": 1749600,
+          "generation_seconds": 96773.35032309056
+        },
+        {
+          "history": "cold",
+          "L": 20,
+          "frequency": "normal",
+          "method": "candidate_b",
+          "queues": 1749600,
+          "generation_seconds": 109913.72112243553
+        },
+        {
+          "history": "cold",
+          "L": 20,
+          "frequency": "frequent",
+          "method": "candidate_a",
+          "queues": 6996000,
+          "generation_seconds": 386960.653212358
+        },
+        {
+          "history": "cold",
+          "L": 20,
+          "frequency": "frequent",
+          "method": "candidate_b",
+          "queues": 6996000,
+          "generation_seconds": 439504.11120973877
+        },
+        {
+          "history": "cold",
+          "L": 50,
+          "frequency": "normal",
+          "method": "candidate_a",
+          "queues": 699600,
+          "generation_seconds": 38696.0653212358
+        },
+        {
+          "history": "cold",
+          "L": 50,
+          "frequency": "normal",
+          "method": "candidate_b",
+          "queues": 699600,
+          "generation_seconds": 43950.41112097388
+        },
+        {
+          "history": "cold",
+          "L": 50,
+          "frequency": "frequent",
+          "method": "candidate_a",
+          "queues": 6996000,
+          "generation_seconds": 386960.653212358
+        },
+        {
+          "history": "cold",
+          "L": 50,
+          "frequency": "frequent",
+          "method": "candidate_b",
+          "queues": 6996000,
+          "generation_seconds": 439504.11120973877
+        },
+        {
+          "history": "cold",
+          "L": 100,
+          "frequency": "normal",
+          "method": "candidate_a",
+          "queues": 350400,
+          "generation_seconds": 19381.21968061896
+        },
+        {
+          "history": "cold",
+          "L": 100,
+          "frequency": "normal",
+          "method": "candidate_b",
+          "queues": 350400,
+          "generation_seconds": 22012.898880487774
+        },
+        {
+          "history": "cold",
+          "L": 100,
+          "frequency": "frequent",
+          "method": "candidate_a",
+          "queues": 6996000,
+          "generation_seconds": 386960.653212358
+        },
+        {
+          "history": "cold",
+          "L": 100,
+          "frequency": "frequent",
+          "method": "candidate_b",
+          "queues": 6996000,
+          "generation_seconds": 439504.11120973877
+        },
+        {
+          "history": "mature",
+          "L": 5,
+          "frequency": "normal",
+          "method": "candidate_a",
+          "queues": 8745600,
+          "generation_seconds": 501458.71099170763
+        },
+        {
+          "history": "mature",
+          "L": 5,
+          "frequency": "normal",
+          "method": "candidate_b",
+          "queues": 8745600,
+          "generation_seconds": 566879.2972602183
+        },
+        {
+          "history": "mature",
+          "L": 5,
+          "frequency": "frequent",
+          "method": "candidate_a",
+          "queues": 8745600,
+          "generation_seconds": 501458.71099170763
+        },
+        {
+          "history": "mature",
+          "L": 5,
+          "frequency": "frequent",
+          "method": "candidate_b",
+          "queues": 8745600,
+          "generation_seconds": 566879.2972602183
+        },
+        {
+          "history": "mature",
+          "L": 20,
+          "frequency": "normal",
+          "method": "candidate_a",
+          "queues": 2187600,
+          "generation_seconds": 125433.48382792028
+        },
+        {
+          "history": "mature",
+          "L": 20,
+          "frequency": "normal",
+          "method": "candidate_b",
+          "queues": 2187600,
+          "generation_seconds": 141797.60687505186
+        },
+        {
+          "history": "mature",
+          "L": 20,
+          "frequency": "frequent",
+          "method": "candidate_a",
+          "queues": 8745600,
+          "generation_seconds": 501458.71099170763
+        },
+        {
+          "history": "mature",
+          "L": 20,
+          "frequency": "frequent",
+          "method": "candidate_b",
+          "queues": 8745600,
+          "generation_seconds": 566879.2972602183
+        },
+        {
+          "history": "mature",
+          "L": 50,
+          "frequency": "normal",
+          "method": "candidate_a",
+          "queues": 874800,
+          "generation_seconds": 50159.63231516944
+        },
+        {
+          "history": "mature",
+          "L": 50,
+          "frequency": "normal",
+          "method": "candidate_b",
+          "queues": 874800,
+          "generation_seconds": 56703.48623802129
+        },
+        {
+          "history": "mature",
+          "L": 50,
+          "frequency": "frequent",
+          "method": "candidate_a",
+          "queues": 8745600,
+          "generation_seconds": 501458.71099170763
+        },
+        {
+          "history": "mature",
+          "L": 50,
+          "frequency": "frequent",
+          "method": "candidate_b",
+          "queues": 8745600,
+          "generation_seconds": 566879.2972602183
+        },
+        {
+          "history": "mature",
+          "L": 100,
+          "frequency": "normal",
+          "method": "candidate_a",
+          "queues": 438000,
+          "generation_seconds": 25114.219197581406
+        },
+        {
+          "history": "mature",
+          "L": 100,
+          "frequency": "normal",
+          "method": "candidate_b",
+          "queues": 438000,
+          "generation_seconds": 28390.634399009286
+        },
+        {
+          "history": "mature",
+          "L": 100,
+          "frequency": "frequent",
+          "method": "candidate_a",
+          "queues": 8745600,
+          "generation_seconds": 501458.71099170763
+        },
+        {
+          "history": "mature",
+          "L": 100,
+          "frequency": "frequent",
+          "method": "candidate_b",
+          "queues": 8745600,
+          "generation_seconds": 566879.2972602183
+        }
+      ]
+    },
+    {
+      "core_total_seeds": 200,
+      "settings_per_construction_after_claim_policy_reuse": 15,
+      "scope": "synthetic+real-shape core only; A/B only; no controls, robustness, setup, probes, event journal, bootstrap, encoding, file I/O, failures or rebuilds",
+      "queue_generations": 2550240000,
+      "generation_hours_at_existing_v1_wall_medians": 42634.75246946546,
+      "generation_single_worker_days": 1776.4480195610608,
+      "queue_json_TB_decimal": 1449.83632851,
+      "queue_zlib_TB_decimal": 59.706025272,
+      "breakdown": [
+        {
+          "history": "cold",
+          "L": 5,
+          "frequency": "normal",
+          "method": "candidate_a",
+          "queues": 104940000,
+          "generation_seconds": 5804409.79818537
+        },
+        {
+          "history": "cold",
+          "L": 5,
+          "frequency": "normal",
+          "method": "candidate_b",
+          "queues": 104940000,
+          "generation_seconds": 6592561.668146081
+        },
+        {
+          "history": "cold",
+          "L": 5,
+          "frequency": "frequent",
+          "method": "candidate_a",
+          "queues": 104940000,
+          "generation_seconds": 5804409.79818537
+        },
+        {
+          "history": "cold",
+          "L": 5,
+          "frequency": "frequent",
+          "method": "candidate_b",
+          "queues": 104940000,
+          "generation_seconds": 6592561.668146081
+        },
+        {
+          "history": "cold",
+          "L": 20,
+          "frequency": "normal",
+          "method": "candidate_a",
+          "queues": 26244000,
+          "generation_seconds": 1451600.2548463584
+        },
+        {
+          "history": "cold",
+          "L": 20,
+          "frequency": "normal",
+          "method": "candidate_b",
+          "queues": 26244000,
+          "generation_seconds": 1648705.816836533
+        },
+        {
+          "history": "cold",
+          "L": 20,
+          "frequency": "frequent",
+          "method": "candidate_a",
+          "queues": 104940000,
+          "generation_seconds": 5804409.79818537
+        },
+        {
+          "history": "cold",
+          "L": 20,
+          "frequency": "frequent",
+          "method": "candidate_b",
+          "queues": 104940000,
+          "generation_seconds": 6592561.668146081
+        },
+        {
+          "history": "cold",
+          "L": 50,
+          "frequency": "normal",
+          "method": "candidate_a",
+          "queues": 10494000,
+          "generation_seconds": 580440.979818537
+        },
+        {
+          "history": "cold",
+          "L": 50,
+          "frequency": "normal",
+          "method": "candidate_b",
+          "queues": 10494000,
+          "generation_seconds": 659256.1668146082
+        },
+        {
+          "history": "cold",
+          "L": 50,
+          "frequency": "frequent",
+          "method": "candidate_a",
+          "queues": 104940000,
+          "generation_seconds": 5804409.79818537
+        },
+        {
+          "history": "cold",
+          "L": 50,
+          "frequency": "frequent",
+          "method": "candidate_b",
+          "queues": 104940000,
+          "generation_seconds": 6592561.668146081
+        },
+        {
+          "history": "cold",
+          "L": 100,
+          "frequency": "normal",
+          "method": "candidate_a",
+          "queues": 5256000,
+          "generation_seconds": 290718.2952092844
+        },
+        {
+          "history": "cold",
+          "L": 100,
+          "frequency": "normal",
+          "method": "candidate_b",
+          "queues": 5256000,
+          "generation_seconds": 330193.4832073166
+        },
+        {
+          "history": "cold",
+          "L": 100,
+          "frequency": "frequent",
+          "method": "candidate_a",
+          "queues": 104940000,
+          "generation_seconds": 5804409.79818537
+        },
+        {
+          "history": "cold",
+          "L": 100,
+          "frequency": "frequent",
+          "method": "candidate_b",
+          "queues": 104940000,
+          "generation_seconds": 6592561.668146081
+        },
+        {
+          "history": "mature",
+          "L": 5,
+          "frequency": "normal",
+          "method": "candidate_a",
+          "queues": 131184000,
+          "generation_seconds": 7521880.664875614
+        },
+        {
+          "history": "mature",
+          "L": 5,
+          "frequency": "normal",
+          "method": "candidate_b",
+          "queues": 131184000,
+          "generation_seconds": 8503189.458903275
+        },
+        {
+          "history": "mature",
+          "L": 5,
+          "frequency": "frequent",
+          "method": "candidate_a",
+          "queues": 131184000,
+          "generation_seconds": 7521880.664875614
+        },
+        {
+          "history": "mature",
+          "L": 5,
+          "frequency": "frequent",
+          "method": "candidate_b",
+          "queues": 131184000,
+          "generation_seconds": 8503189.458903275
+        },
+        {
+          "history": "mature",
+          "L": 20,
+          "frequency": "normal",
+          "method": "candidate_a",
+          "queues": 32814000,
+          "generation_seconds": 1881502.2574188043
+        },
+        {
+          "history": "mature",
+          "L": 20,
+          "frequency": "normal",
+          "method": "candidate_b",
+          "queues": 32814000,
+          "generation_seconds": 2126964.103125778
+        },
+        {
+          "history": "mature",
+          "L": 20,
+          "frequency": "frequent",
+          "method": "candidate_a",
+          "queues": 131184000,
+          "generation_seconds": 7521880.664875614
+        },
+        {
+          "history": "mature",
+          "L": 20,
+          "frequency": "frequent",
+          "method": "candidate_b",
+          "queues": 131184000,
+          "generation_seconds": 8503189.458903275
+        },
+        {
+          "history": "mature",
+          "L": 50,
+          "frequency": "normal",
+          "method": "candidate_a",
+          "queues": 13122000,
+          "generation_seconds": 752394.4847275416
+        },
+        {
+          "history": "mature",
+          "L": 50,
+          "frequency": "normal",
+          "method": "candidate_b",
+          "queues": 13122000,
+          "generation_seconds": 850552.2935703193
+        },
+        {
+          "history": "mature",
+          "L": 50,
+          "frequency": "frequent",
+          "method": "candidate_a",
+          "queues": 131184000,
+          "generation_seconds": 7521880.664875614
+        },
+        {
+          "history": "mature",
+          "L": 50,
+          "frequency": "frequent",
+          "method": "candidate_b",
+          "queues": 131184000,
+          "generation_seconds": 8503189.458903275
+        },
+        {
+          "history": "mature",
+          "L": 100,
+          "frequency": "normal",
+          "method": "candidate_a",
+          "queues": 6570000,
+          "generation_seconds": 376713.2879637211
+        },
+        {
+          "history": "mature",
+          "L": 100,
+          "frequency": "normal",
+          "method": "candidate_b",
+          "queues": 6570000,
+          "generation_seconds": 425859.5159851393
+        },
+        {
+          "history": "mature",
+          "L": 100,
+          "frequency": "frequent",
+          "method": "candidate_a",
+          "queues": 131184000,
+          "generation_seconds": 7521880.664875614
+        },
+        {
+          "history": "mature",
+          "L": 100,
+          "frequency": "frequent",
+          "method": "candidate_b",
+          "queues": 131184000,
+          "generation_seconds": 8503189.458903275
+        }
+      ]
+    },
+    {
+      "core_total_seeds": 500,
+      "settings_per_construction_after_claim_policy_reuse": 1,
+      "scope": "synthetic+real-shape core only; A/B only; no controls, robustness, setup, probes, event journal, bootstrap, encoding, file I/O, failures or rebuilds",
+      "queue_generations": 425040000,
+      "generation_hours_at_existing_v1_wall_medians": 7105.792078244243,
+      "generation_single_worker_days": 296.07466992684346,
+      "queue_json_TB_decimal": 241.639388085,
+      "queue_zlib_TB_decimal": 9.951004212,
+      "breakdown": [
+        {
+          "history": "cold",
+          "L": 5,
+          "frequency": "normal",
+          "method": "candidate_a",
+          "queues": 17490000,
+          "generation_seconds": 967401.633030895
+        },
+        {
+          "history": "cold",
+          "L": 5,
+          "frequency": "normal",
+          "method": "candidate_b",
+          "queues": 17490000,
+          "generation_seconds": 1098760.278024347
+        },
+        {
+          "history": "cold",
+          "L": 5,
+          "frequency": "frequent",
+          "method": "candidate_a",
+          "queues": 17490000,
+          "generation_seconds": 967401.633030895
+        },
+        {
+          "history": "cold",
+          "L": 5,
+          "frequency": "frequent",
+          "method": "candidate_b",
+          "queues": 17490000,
+          "generation_seconds": 1098760.278024347
+        },
+        {
+          "history": "cold",
+          "L": 20,
+          "frequency": "normal",
+          "method": "candidate_a",
+          "queues": 4374000,
+          "generation_seconds": 241933.3758077264
+        },
+        {
+          "history": "cold",
+          "L": 20,
+          "frequency": "normal",
+          "method": "candidate_b",
+          "queues": 4374000,
+          "generation_seconds": 274784.3028060888
+        },
+        {
+          "history": "cold",
+          "L": 20,
+          "frequency": "frequent",
+          "method": "candidate_a",
+          "queues": 17490000,
+          "generation_seconds": 967401.633030895
+        },
+        {
+          "history": "cold",
+          "L": 20,
+          "frequency": "frequent",
+          "method": "candidate_b",
+          "queues": 17490000,
+          "generation_seconds": 1098760.278024347
+        },
+        {
+          "history": "cold",
+          "L": 50,
+          "frequency": "normal",
+          "method": "candidate_a",
+          "queues": 1749000,
+          "generation_seconds": 96740.1633030895
+        },
+        {
+          "history": "cold",
+          "L": 50,
+          "frequency": "normal",
+          "method": "candidate_b",
+          "queues": 1749000,
+          "generation_seconds": 109876.02780243469
+        },
+        {
+          "history": "cold",
+          "L": 50,
+          "frequency": "frequent",
+          "method": "candidate_a",
+          "queues": 17490000,
+          "generation_seconds": 967401.633030895
+        },
+        {
+          "history": "cold",
+          "L": 50,
+          "frequency": "frequent",
+          "method": "candidate_b",
+          "queues": 17490000,
+          "generation_seconds": 1098760.278024347
+        },
+        {
+          "history": "cold",
+          "L": 100,
+          "frequency": "normal",
+          "method": "candidate_a",
+          "queues": 876000,
+          "generation_seconds": 48453.0492015474
+        },
+        {
+          "history": "cold",
+          "L": 100,
+          "frequency": "normal",
+          "method": "candidate_b",
+          "queues": 876000,
+          "generation_seconds": 55032.247201219434
+        },
+        {
+          "history": "cold",
+          "L": 100,
+          "frequency": "frequent",
+          "method": "candidate_a",
+          "queues": 17490000,
+          "generation_seconds": 967401.633030895
+        },
+        {
+          "history": "cold",
+          "L": 100,
+          "frequency": "frequent",
+          "method": "candidate_b",
+          "queues": 17490000,
+          "generation_seconds": 1098760.278024347
+        },
+        {
+          "history": "mature",
+          "L": 5,
+          "frequency": "normal",
+          "method": "candidate_a",
+          "queues": 21864000,
+          "generation_seconds": 1253646.777479269
+        },
+        {
+          "history": "mature",
+          "L": 5,
+          "frequency": "normal",
+          "method": "candidate_b",
+          "queues": 21864000,
+          "generation_seconds": 1417198.2431505457
+        },
+        {
+          "history": "mature",
+          "L": 5,
+          "frequency": "frequent",
+          "method": "candidate_a",
+          "queues": 21864000,
+          "generation_seconds": 1253646.777479269
+        },
+        {
+          "history": "mature",
+          "L": 5,
+          "frequency": "frequent",
+          "method": "candidate_b",
+          "queues": 21864000,
+          "generation_seconds": 1417198.2431505457
+        },
+        {
+          "history": "mature",
+          "L": 20,
+          "frequency": "normal",
+          "method": "candidate_a",
+          "queues": 5469000,
+          "generation_seconds": 313583.7095698007
+        },
+        {
+          "history": "mature",
+          "L": 20,
+          "frequency": "normal",
+          "method": "candidate_b",
+          "queues": 5469000,
+          "generation_seconds": 354494.01718762965
+        },
+        {
+          "history": "mature",
+          "L": 20,
+          "frequency": "frequent",
+          "method": "candidate_a",
+          "queues": 21864000,
+          "generation_seconds": 1253646.777479269
+        },
+        {
+          "history": "mature",
+          "L": 20,
+          "frequency": "frequent",
+          "method": "candidate_b",
+          "queues": 21864000,
+          "generation_seconds": 1417198.2431505457
+        },
+        {
+          "history": "mature",
+          "L": 50,
+          "frequency": "normal",
+          "method": "candidate_a",
+          "queues": 2187000,
+          "generation_seconds": 125399.0807879236
+        },
+        {
+          "history": "mature",
+          "L": 50,
+          "frequency": "normal",
+          "method": "candidate_b",
+          "queues": 2187000,
+          "generation_seconds": 141758.71559505322
+        },
+        {
+          "history": "mature",
+          "L": 50,
+          "frequency": "frequent",
+          "method": "candidate_a",
+          "queues": 21864000,
+          "generation_seconds": 1253646.777479269
+        },
+        {
+          "history": "mature",
+          "L": 50,
+          "frequency": "frequent",
+          "method": "candidate_b",
+          "queues": 21864000,
+          "generation_seconds": 1417198.2431505457
+        },
+        {
+          "history": "mature",
+          "L": 100,
+          "frequency": "normal",
+          "method": "candidate_a",
+          "queues": 1095000,
+          "generation_seconds": 62785.547993953514
+        },
+        {
+          "history": "mature",
+          "L": 100,
+          "frequency": "normal",
+          "method": "candidate_b",
+          "queues": 1095000,
+          "generation_seconds": 70976.58599752322
+        },
+        {
+          "history": "mature",
+          "L": 100,
+          "frequency": "frequent",
+          "method": "candidate_a",
+          "queues": 21864000,
+          "generation_seconds": 1253646.777479269
+        },
+        {
+          "history": "mature",
+          "L": 100,
+          "frequency": "frequent",
+          "method": "candidate_b",
+          "queues": 21864000,
+          "generation_seconds": 1417198.2431505457
+        }
+      ]
+    },
+    {
+      "core_total_seeds": 500,
+      "settings_per_construction_after_claim_policy_reuse": 15,
+      "scope": "synthetic+real-shape core only; A/B only; no controls, robustness, setup, probes, event journal, bootstrap, encoding, file I/O, failures or rebuilds",
+      "queue_generations": 6375600000,
+      "generation_hours_at_existing_v1_wall_medians": 106586.88117366367,
+      "generation_single_worker_days": 4441.120048902653,
+      "queue_json_TB_decimal": 3624.590821275,
+      "queue_zlib_TB_decimal": 149.26506318,
+      "breakdown": [
+        {
+          "history": "cold",
+          "L": 5,
+          "frequency": "normal",
+          "method": "candidate_a",
+          "queues": 262350000,
+          "generation_seconds": 14511024.495463425
+        },
+        {
+          "history": "cold",
+          "L": 5,
+          "frequency": "normal",
+          "method": "candidate_b",
+          "queues": 262350000,
+          "generation_seconds": 16481404.170365203
+        },
+        {
+          "history": "cold",
+          "L": 5,
+          "frequency": "frequent",
+          "method": "candidate_a",
+          "queues": 262350000,
+          "generation_seconds": 14511024.495463425
+        },
+        {
+          "history": "cold",
+          "L": 5,
+          "frequency": "frequent",
+          "method": "candidate_b",
+          "queues": 262350000,
+          "generation_seconds": 16481404.170365203
+        },
+        {
+          "history": "cold",
+          "L": 20,
+          "frequency": "normal",
+          "method": "candidate_a",
+          "queues": 65610000,
+          "generation_seconds": 3629000.637115896
+        },
+        {
+          "history": "cold",
+          "L": 20,
+          "frequency": "normal",
+          "method": "candidate_b",
+          "queues": 65610000,
+          "generation_seconds": 4121764.5420913324
+        },
+        {
+          "history": "cold",
+          "L": 20,
+          "frequency": "frequent",
+          "method": "candidate_a",
+          "queues": 262350000,
+          "generation_seconds": 14511024.495463425
+        },
+        {
+          "history": "cold",
+          "L": 20,
+          "frequency": "frequent",
+          "method": "candidate_b",
+          "queues": 262350000,
+          "generation_seconds": 16481404.170365203
+        },
+        {
+          "history": "cold",
+          "L": 50,
+          "frequency": "normal",
+          "method": "candidate_a",
+          "queues": 26235000,
+          "generation_seconds": 1451102.4495463425
+        },
+        {
+          "history": "cold",
+          "L": 50,
+          "frequency": "normal",
+          "method": "candidate_b",
+          "queues": 26235000,
+          "generation_seconds": 1648140.4170365203
+        },
+        {
+          "history": "cold",
+          "L": 50,
+          "frequency": "frequent",
+          "method": "candidate_a",
+          "queues": 262350000,
+          "generation_seconds": 14511024.495463425
+        },
+        {
+          "history": "cold",
+          "L": 50,
+          "frequency": "frequent",
+          "method": "candidate_b",
+          "queues": 262350000,
+          "generation_seconds": 16481404.170365203
+        },
+        {
+          "history": "cold",
+          "L": 100,
+          "frequency": "normal",
+          "method": "candidate_a",
+          "queues": 13140000,
+          "generation_seconds": 726795.738023211
+        },
+        {
+          "history": "cold",
+          "L": 100,
+          "frequency": "normal",
+          "method": "candidate_b",
+          "queues": 13140000,
+          "generation_seconds": 825483.7080182915
+        },
+        {
+          "history": "cold",
+          "L": 100,
+          "frequency": "frequent",
+          "method": "candidate_a",
+          "queues": 262350000,
+          "generation_seconds": 14511024.495463425
+        },
+        {
+          "history": "cold",
+          "L": 100,
+          "frequency": "frequent",
+          "method": "candidate_b",
+          "queues": 262350000,
+          "generation_seconds": 16481404.170365203
+        },
+        {
+          "history": "mature",
+          "L": 5,
+          "frequency": "normal",
+          "method": "candidate_a",
+          "queues": 327960000,
+          "generation_seconds": 18804701.662189037
+        },
+        {
+          "history": "mature",
+          "L": 5,
+          "frequency": "normal",
+          "method": "candidate_b",
+          "queues": 327960000,
+          "generation_seconds": 21257973.647258185
+        },
+        {
+          "history": "mature",
+          "L": 5,
+          "frequency": "frequent",
+          "method": "candidate_a",
+          "queues": 327960000,
+          "generation_seconds": 18804701.662189037
+        },
+        {
+          "history": "mature",
+          "L": 5,
+          "frequency": "frequent",
+          "method": "candidate_b",
+          "queues": 327960000,
+          "generation_seconds": 21257973.647258185
+        },
+        {
+          "history": "mature",
+          "L": 20,
+          "frequency": "normal",
+          "method": "candidate_a",
+          "queues": 82035000,
+          "generation_seconds": 4703755.643547011
+        },
+        {
+          "history": "mature",
+          "L": 20,
+          "frequency": "normal",
+          "method": "candidate_b",
+          "queues": 82035000,
+          "generation_seconds": 5317410.257814445
+        },
+        {
+          "history": "mature",
+          "L": 20,
+          "frequency": "frequent",
+          "method": "candidate_a",
+          "queues": 327960000,
+          "generation_seconds": 18804701.662189037
+        },
+        {
+          "history": "mature",
+          "L": 20,
+          "frequency": "frequent",
+          "method": "candidate_b",
+          "queues": 327960000,
+          "generation_seconds": 21257973.647258185
+        },
+        {
+          "history": "mature",
+          "L": 50,
+          "frequency": "normal",
+          "method": "candidate_a",
+          "queues": 32805000,
+          "generation_seconds": 1880986.2118188539
+        },
+        {
+          "history": "mature",
+          "L": 50,
+          "frequency": "normal",
+          "method": "candidate_b",
+          "queues": 32805000,
+          "generation_seconds": 2126380.7339257984
+        },
+        {
+          "history": "mature",
+          "L": 50,
+          "frequency": "frequent",
+          "method": "candidate_a",
+          "queues": 327960000,
+          "generation_seconds": 18804701.662189037
+        },
+        {
+          "history": "mature",
+          "L": 50,
+          "frequency": "frequent",
+          "method": "candidate_b",
+          "queues": 327960000,
+          "generation_seconds": 21257973.647258185
+        },
+        {
+          "history": "mature",
+          "L": 100,
+          "frequency": "normal",
+          "method": "candidate_a",
+          "queues": 16425000,
+          "generation_seconds": 941783.2199093027
+        },
+        {
+          "history": "mature",
+          "L": 100,
+          "frequency": "normal",
+          "method": "candidate_b",
+          "queues": 16425000,
+          "generation_seconds": 1064648.7899628482
+        },
+        {
+          "history": "mature",
+          "L": 100,
+          "frequency": "frequent",
+          "method": "candidate_a",
+          "queues": 327960000,
+          "generation_seconds": 18804701.662189037
+        },
+        {
+          "history": "mature",
+          "L": 100,
+          "frequency": "frequent",
+          "method": "candidate_b",
+          "queues": 327960000,
+          "generation_seconds": 21257973.647258185
+        }
+      ]
+    }
+  ],
+  "phase_aware_examples": [
+    {
+      "core_total_seeds": 200,
+      "screen": "all15 effective configs perA/B on60%seeds",
+      "holdout": "one product finalist candidate_a on40%seeds",
+      "queues": 1564147200,
+      "generation_hours_at_v1_wall_medians": 26113.924236311046,
+      "queue_zlib_TB_decimal": 36.61821066672
+    },
+    {
+      "core_total_seeds": 200,
+      "screen": "all15 effective configs perA/B on60%seeds",
+      "holdout": "one product finalist candidate_b on40%seeds",
+      "queues": 1564147200,
+      "generation_hours_at_v1_wall_medians": 26184.705459566583,
+      "queue_zlib_TB_decimal": 36.6211803336
+    },
+    {
+      "core_total_seeds": 500,
+      "screen": "all15 effective configs perA/B on60%seeds",
+      "holdout": "one product finalist candidate_a on40%seeds",
+      "queues": 3910368000,
+      "generation_hours_at_v1_wall_medians": 65284.810590777626,
+      "queue_zlib_TB_decimal": 91.5455266668
+    },
+    {
+      "core_total_seeds": 500,
+      "screen": "all15 effective configs perA/B on60%seeds",
+      "holdout": "one product finalist candidate_b on40%seeds",
+      "queues": 3910368000,
+      "generation_hours_at_v1_wall_medians": 65461.763648916465,
+      "queue_zlib_TB_decimal": 91.552950834
+    }
+  ],
+  "presentation_limits": [
+    "Partial core-only old-kernel extrapolation, not an executed new campaign or future-runtime lowerbound",
+    "Phase-aware rows assume one finalist; additional nondominated finalists add holdout cost",
+    "3reps per cell do not establish a stable timing confidence interval",
+    "Storage is measured current per-queue zlib representation; changing encoding/replay retention changes this",
+    "Serialization,IO,source-state snapshots or deltas,full RNG tapes,robustness,controls,probes,bootstrap and development effort omitted"
+  ]
+}
