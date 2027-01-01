@@ -1,6 +1,7 @@
 package org.kirill.freshshuffle
 
 import org.kirill.freshshuffle.evidence.CanonicalJson
+import org.kirill.freshshuffle.evidence.ObservationJson
 import org.kirill.freshshuffle.history.GeneratedOrder
 import org.kirill.freshshuffle.history.HistoryScope
 import org.kirill.freshshuffle.history.HistoryState
@@ -237,6 +238,50 @@ class ListeningBoundaryTest {
         assertIs<TransitionResult.Refused>(outcome)
         assertEquals(before, s.view())
         assertEquals(1, s.seq)
+    }
+
+    @Test
+    fun aMembershipActionMayLeaveOutEitherList() {
+        // The reference reads an absent list as no change (listener.py: a.get("add", [])),
+        // and the committed fixtures leave out the empty side. Read the actions as written.
+        val removeOnly = """{"op":"membership","pool":"all","remove":["t0000"],"at_ms":$t0}"""
+        val addOnly = """{"op":"membership","pool":"all","add":["t0000"],"at_ms":${t0 + second}}"""
+        val neither = """{"op":"membership","pool":"all","at_ms":${t0 + 2 * second}}"""
+        fun read(text: String): Observation = ObservationJson.fromJson(CanonicalJson.parseObject(text))
+
+        val removed = applied(world(180.0, 180.0), read(removeOnly))
+        // Cancelled with its claim still open; no rollover while t0001 is still open.
+        assertEquals(listOf(Transition.ClaimCancelled(all, id(0), ClaimStatus.OPEN)), removed.transitions)
+        assertEquals(listOf(id(1)), removed.state.pools.getValue(all).members)
+        val restored = applied(removed.state, read(addOnly))
+        // Back in the same cycle, so the open claim returns instead of a new one opening.
+        assertEquals(listOf(Transition.ClaimRestored(all, id(0), ClaimStatus.OPEN)), restored.transitions)
+        assertEquals(listOf(id(1), id(0)), restored.state.pools.getValue(all).members)
+        // The journalled fact carries the absent side as empty, as the reference journals it.
+        assertEquals(SourceFact.Membership(1, all, listOf(id(0)), emptyList()), restored.state.sourceFacts.last())
+        val none = applied(restored.state, read(neither))
+        assertEquals(emptyList<Transition>(), none.transitions)
+        assertEquals(restored.state.pools.getValue(all).toJson(), none.state.pools.getValue(all).toJson())
+        assertEquals(t0 + 2 * second, none.state.clockMs)
+
+        // Spelling the empty side out changes nothing, step for step.
+        val asWritten = listOf(removeOnly, addOnly, neither)
+        val spelledOut = listOf(
+            """{"op":"membership","pool":"all","add":[],"remove":["t0000"],"at_ms":$t0}""",
+            """{"op":"membership","pool":"all","add":["t0000"],"remove":[],"at_ms":${t0 + second}}""",
+            """{"op":"membership","pool":"all","add":[],"remove":[],"at_ms":${t0 + 2 * second}}""",
+        )
+        var left = world(180.0, 180.0)
+        var right = world(180.0, 180.0)
+        for ((absent, empty) in asWritten.zip(spelledOut)) {
+            val fromAbsent = applied(left, read(absent))
+            val fromEmpty = applied(right, read(empty))
+            assertEquals(fromAbsent.transitions, fromEmpty.transitions)
+            assertEquals(fromAbsent.state.view(), fromEmpty.state.view())
+            assertEquals(fromAbsent.state.sourceFacts, fromEmpty.state.sourceFacts)
+            left = fromAbsent.state
+            right = fromEmpty.state
+        }
     }
 
     @Test
