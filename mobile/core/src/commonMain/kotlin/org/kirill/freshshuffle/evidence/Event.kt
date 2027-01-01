@@ -66,7 +66,8 @@ object ObservationJson {
             }
             "membership" -> Observation.MembershipChanged(
                 atMs, PoolId(r.str("pool")),
-                textList(r.arr("add")).map { TrackId(it) }, textList(r.arr("remove")).map { TrackId(it) },
+                // both lists are optional in the reference: an absent one is no change
+                textList(r.arrOrEmpty("add")).map { TrackId(it) }, textList(r.arrOrEmpty("remove")).map { TrackId(it) },
             )
             "preference" -> Observation.PreferenceSet(atMs, TrackId(r.str("track_id")), Preference.fromWire(r.str("preference")))
             "policy" -> Observation.PolicyChanged(

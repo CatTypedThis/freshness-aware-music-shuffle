@@ -126,6 +126,12 @@ class JsonReader(private val value: JsonObject) {
 
     fun arr(key: String): JsonArray = element(key) as? JsonArray ?: throw JsonValueException("$key must be an array")
 
+    /**
+     * The array at [key], or empty when the key is absent: the reference reads
+     * an optional list as `a.get(key, [])`. A present null is still not an array.
+     */
+    fun arrOrEmpty(key: String): JsonArray = if (!value.containsKey(key)) JsonArray(emptyList()) else arr(key)
+
     fun str(key: String): String = strOrNull(key) ?: throw JsonValueException("$key must be a string")
 
     fun strOrNull(key: String): String? {
