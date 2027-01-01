@@ -74,7 +74,7 @@ Working with running agents:
 - Read state: `herdr agent get <name>`. A Codex session id appears only after its first turn. Take it from the reply to that prompt.
 - Read a Codex reply: `python agent-team/lead/read_codex_reply.py <session id>`. Add `--info` to see the settings it ran with and its token use. If that fails, read the tab with `herdr agent read <name>`.
 - The builder's answer is in its tab, and its report is in the file the brief names.
-- When the ticket ends, close the tabs the lead created: `herdr tab close <tab>`.
+- Leave the agent tabs open when a ticket ends, so Kirill can look at them. Close one only when he asks: `herdr tab close <tab>`. The lead's own tab is labelled `lead`.
 
 ## How a ticket runs
 
