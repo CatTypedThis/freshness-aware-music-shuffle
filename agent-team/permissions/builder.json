@@ -13,10 +13,7 @@
       "Bash(git rev-parse *)",
       "Bash(git add *)",
       "Bash(git commit *)",
-      "Bash(bash agent-team/checks/core.sh)",
-      "Bash(bash agent-team/checks/jvm.sh)",
-      "Bash(bash agent-team/checks/prototype.sh)",
-      "Bash(bash agent-team/checks/validation.sh)",
+      "Bash(bash agent-team/checks/*)",
       "Bash(python prototype/*_test.py)"
     ],
     "deny": [
@@ -28,7 +25,6 @@
       "Edit(agent-team/permissions/**)",
       "Edit(agent-team/checks/**)",
       "Edit(agent-team/README.md)",
-      "Edit(agent-team/plan-template.md)",
       "Edit(.git/**)",
       "Edit(.gitignore)",
       "Edit(.gitattributes)",
