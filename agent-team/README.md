@@ -17,6 +17,7 @@ Status: drafted and dry-run on 2026-12-31. The loop ran two rounds on a throwawa
 
 - `roles/builder.md`, `roles/verifier.md`, `roles/coach.md`: the fixed role instructions.
 - `permissions/builder.json`: the builder's allow and never lists. Claude Code enforces them. Anything not allowed is refused automatically, so the builder never waits.
+- `permissions/lead.json`: the lead's own allow, always-ask and never lists. It is passed only to the lead at launch, so the builder never inherits it.
 - `permissions/codex-team-verifier.config.toml` and `codex-team-coach.config.toml`: Codex profiles. They set the effort, switch off the plugins, the account apps, the browser and computer-control features, and the extra tool server. Installed copies live in `%USERPROFILE%\.codex\` as `team-verifier.config.toml` and `team-coach.config.toml`. Re-copy them after any change.
 - `checks/*.sh`: the named checks. The builder may run only these. The verifier runs the same ones.
 - `lead/read_codex_reply.py`: reads a Codex agent's reply from its session record.
@@ -27,8 +28,8 @@ Status: drafted and dry-run on 2026-12-31. The loop ran two rounds on a throwawa
 
 | Name | What it runs | Notes |
 | --- | --- | --- |
-| `core` | `mobile/tools/core_probe.ps1` | Compiles and tests the Kotlin core. About a minute. Works today. Not run through this script yet. |
-| `jvm` | Unit tests of `:core` and `:sharedUi` | Minutes. Exits with code 2 until the Android SDK is prepared. Not run through this script yet. |
+| `core` | `mobile/tools/core_probe.ps1` | Compiles and tests the Kotlin core. About a minute. Ran on 2027-01-01: 28 tests, 1 failed, the known fixture difference from issue #2. |
+| `jvm` | Unit tests of `:core` and `:sharedUi` | Minutes. The Android SDK was installed on 2027-01-01, but the setup script wrongly reports it missing. Not run through this script yet. |
 | `prototype` | Seven prototype suites: `study_harness`, `evidence_path`, `journal_migration`, `persistence`, `layout_regression`, `ticket15_regression`, `e2e_flow` | Seconds to a couple of minutes. Fixture library only. Not run through this script yet. |
 | `validation` | `python -m validation.replay --all`, then `inspect_m1.py` on the reviewed run | Seconds. Reads only. Ran clean on 2026-12-31. |
 
@@ -37,6 +38,10 @@ Left off the list on purpose: `bootstrap.ps1 -Prepare` (downloads and deletes), 
 ## Start the agents
 
 One tab per agent, in this workspace, started in the project folder. Run from the project root.
+
+The lead itself is started with its own settings file, so recurring actions stop prompting: `claude --name lead --settings agent-team/permissions/lead.json`. To continue an earlier conversation, add `--resume`.
+
+Keep the lead's rules out of user settings and out of `.claude` settings in the project. The builder reads those too and would inherit them. For the same reason, avoid "don't ask again" in the lead tab. Before starting a builder, confirm the project has no `.claude` settings files.
 
 `herdr agent start` does not work on Windows. Herdr cannot confirm that a pane is a free shell there, so it fails with `agent_pane_busy` whatever the prompt looks like. So each agent is launched into its pane directly and named once Herdr detects it.
 
